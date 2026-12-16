@@ -47,7 +47,7 @@ classDiagram
         -List~Hotel~ hotels
         +addHotel(Hotel hotel) void
         +findHotelsByCity(String city) List~Hotel~
-        +getTotalOccupancyRate() double
+        +getTotalOccupancyRate(LocalDate date) double
     }
 
     class Hotel {
@@ -57,16 +57,15 @@ classDiagram
         -List~Room~ rooms
         +addRoom(Room room) void
         +getAvailableRooms(LocalDate checkIn, LocalDate checkOut) List~Room~
-        +getOccupancyRate() double
+        +getOccupancyRate(LocalDate date) double
     }
 
     class Room {
         -String roomNumber
         -RoomType type
-        -double basePrice
+        -BigDecimal basePrice
         -int capacity
-        -boolean available
-        +isAvailable() boolean
+        +isAvailable(LocalDate checkIn, LocalDate checkOut) boolean
     }
 
     class Guest {
@@ -84,7 +83,7 @@ classDiagram
         -Room room
         -LocalDate checkInDate
         -LocalDate checkOutDate
-        -double totalPrice
+        -BigDecimal totalPrice
         -ReservationStatus status
         +confirm() void
         +cancel() void
@@ -158,6 +157,7 @@ MARUN-BLM-2005-GROUP-PROJECT/
 │   ├── repository/     # Veri saklama ve erişim sınıfları
 │   └── Main.java       # Uygulama giriş noktası
 ├── README.md
+├── REQUIREMENTS.md
 └── .gitignore
 ```
 
@@ -176,8 +176,8 @@ MARUN-BLM-2005-GROUP-PROJECT/
 git clone <repo-url>
 cd MARUN-BLM-2005-GROUP-PROJECT
 
-# Kaynak kodları derleyin (src klasörü oluşturulduktan sonra)
-javac -d out src/Main.java
+# Kaynak kodları derleyin
+javac -encoding UTF-8 -d out -sourcepath src src/Main.java
 
 # Uygulamayı çalıştırın
 java -cp out Main
@@ -189,7 +189,6 @@ java -cp out Main
 
 | Ad Soyad | Öğrenci No | Sorumluluk Alanı |
 | --- | --- | --- |
-| Üye 1 | - | Sistem Mimarisi & Model Katmanı |
-| Üye 2 | - | Dinamik Fiyatlandırma Motoru |
-| Üye 3 | - | Rezervasyon ve Otel Servisleri |
-| Üye 4 | - | Kullanıcı Arayüzü & Testler |
+| Onur Tayfun Topal | 170425022 | Sistem Mimarisi, Model Katmanı & Kullanıcı Arayüzü |
+| Mehmet Ali Kayık | 170425007 | Dinamik Fiyatlandırma Motoru |
+| Koray Çiftçi | 171424001 | Rezervasyon ve Otel Servisleri |
