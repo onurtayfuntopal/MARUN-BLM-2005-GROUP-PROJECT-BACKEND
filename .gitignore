@@ -25,3 +25,14 @@ replay_pid*
 
 # Build output
 out/
+
+# Maven
+target/
+
+# Yerel ayarlar ve gizli değerler
+.env
+
+# IDE
+.idea/
+*.iml
+.vscode/

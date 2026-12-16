@@ -1,0 +1,29 @@
+package com.marun.hotel;
+
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
+
+import com.tngtech.archunit.core.importer.ImportOption;
+import com.tngtech.archunit.junit.AnalyzeClasses;
+import com.tngtech.archunit.junit.ArchTest;
+import com.tngtech.archunit.lang.ArchRule;
+
+@AnalyzeClasses(packages = "com.marun.hotel", importOptions = ImportOption.DoNotIncludeTests.class)
+class ArchitectureTests {
+
+    @ArchTest
+    static final ArchRule domainDoesNotDependOnOtherLayers = noClasses()
+            .that().resideInAPackage("..domain..")
+            .should().dependOnClassesThat().resideInAnyPackage(
+                    "com.marun.hotel.persistence..", "com.marun.hotel.storage..", "com.marun.hotel.security..",
+                    "com.marun.hotel.service..", "com.marun.hotel.web..", "com.marun.hotel.config..");
+
+    @ArchTest
+    static final ArchRule webDoesNotAccessPersistence = noClasses()
+            .that().resideInAPackage("..web..")
+            .should().dependOnClassesThat().resideInAPackage("com.marun.hotel.persistence..");
+
+    @ArchTest
+    static final ArchRule onlyStorageUsesMinio = noClasses()
+            .that().resideOutsideOfPackage("com.marun.hotel.storage..")
+            .should().dependOnClassesThat().resideInAPackage("io.minio..");
+}

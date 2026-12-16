@@ -1,0 +1,95 @@
+# Faz 6 — REST API
+
+**Amaç:** Business katmanını hem Next.js'in hem JavaFX'in kullanabileceği bir API ile dışarı açmak.
+**Önkoşul:** [Faz 5](05-business.md)
+
+## Genel Kurallar
+
+- Tüm adresler `/api/v1` ile başlar.
+- Controller'da iş kuralı yoktur: isteği doğrular, servisi çağırır, yanıtı DTO'ya çevirir.
+- Tarih `YYYY-MM-DD`, an UTC ISO-8601, tutar ondalık metindir (`"3933.00"`).
+- Listeler `page`, `size` (en fazla 100) ve `sort` alır.
+- Giriş gerektirmeyen adresler ayrıca listelenir; geri kalan her şey varsayılan olarak kapalıdır.
+
+## Endpoint'ler
+
+### Kimlik
+
+| Metot | Adres | Erişim |
+| --- | --- | --- |
+| POST | `/auth/register` | Herkes |
+| POST | `/auth/login`, `/auth/refresh`, `/auth/logout` | Herkes |
+| GET, PATCH | `/me` | Giriş yapan |
+| POST | `/me/password` | Giriş yapan |
+
+### Arama (herkese açık)
+
+| Metot | Adres | Açıklama |
+| --- | --- | --- |
+| GET | `/hotels?city=` | Otel listesi |
+| GET | `/hotels/{id}` | Detay, oda tipleri, görseller |
+| GET | `/availability?city=&hotelId=&checkIn=&checkOut=&guests=` | Müsait tipler ve fiyat |
+| POST | `/quotes` | Ayrıntılı fiyat dökümü; giriş yapılmışsa sadakat dahil |
+
+### Rezervasyon
+
+| Metot | Adres | Erişim |
+| --- | --- | --- |
+| POST | `/reservations` | Müşteri, personel |
+| GET | `/reservations` | Müşteri kendi, personel kapsamındaki kayıtlar |
+| GET, PATCH | `/reservations/{id}` | Sahibi, personel |
+| POST | `/reservations/{id}/payments` | Sahibi, personel; `Idempotency-Key` başlığı zorunlu |
+| POST | `/reservations/{id}/cancel` | Sahibi, personel |
+| POST | `/reservations/{id}/check-in`, `/check-out`, `/no-show` | Personel |
+| POST | `/reservations/{id}/room` | Personel |
+
+### Yönetim
+
+| Metot | Adres | Erişim |
+| --- | --- | --- |
+| GET, POST, PATCH | `/admin/chains` | `SUPER_ADMIN`; düzenleme `CHAIN_ADMIN` |
+| GET, POST, PATCH | `/admin/hotels` | `CHAIN_ADMIN`; düzenleme `HOTEL_MANAGER` |
+| GET, POST, PATCH | `/admin/hotels/{id}/room-types`, `/rooms` | `HOTEL_MANAGER` |
+| POST | `/admin/rooms/{id}/status` | `RECEPTIONIST` ve üstü |
+| POST, PATCH, DELETE | `/admin/hotels/{id}/media` | `HOTEL_MANAGER` |
+| GET, POST, PATCH | `/admin/pricing-rules` | Kapsamına göre |
+| GET, POST, PATCH | `/admin/guests` | `RECEPTIONIST` ve üstü |
+| POST | `/admin/guests/{id}/link-account` | `RECEPTIONIST` ve üstü |
+| GET, POST, PATCH | `/admin/users` | `HOTEL_MANAGER` ve üstü |
+| POST, DELETE | `/admin/users/{id}/roles` | `HOTEL_MANAGER` ve üstü |
+| GET | `/admin/reports/occupancy`, `/revenue`, `/daily` | Yetki matrisine göre; `/daily` resepsiyona da açık |
+
+Düzenleme adresleri kaynağın kimliğini alır, örneğin `/admin/hotels/{id}`. Üst roller alt rollerin işlemlerini kendi kapsamlarında yapabilir. Kesin kurallar [yetki matrisindedir](04-security.md#yetki-matrisi).
+
+## Hata Biçimi
+
+Tüm hatalar RFC 9457 `application/problem+json` biçimindedir ve arayüzün kullanacağı sabit bir `code` taşır.
+
+| Durum | Anlam | Örnek `code` |
+| --- | --- | --- |
+| 400 | Geçersiz girdi; alan listesi döner | `VALIDATION_FAILED` |
+| 401 | Giriş yok veya token geçersiz | `UNAUTHENTICATED` |
+| 403 | Rol yetersiz | `FORBIDDEN` |
+| 404 | Kayıt yok veya kapsam dışı | `NOT_FOUND` |
+| 409 | Durum çakışması | `NO_ROOM_AVAILABLE`, `PRICE_CHANGED`, `INVALID_STATUS`, `HOLD_EXPIRED` |
+| 413, 415 | Dosya çok büyük veya türü desteklenmiyor | `FILE_TOO_LARGE`, `UNSUPPORTED_FILE` |
+| 422 | Ödeme reddedildi | `PAYMENT_DECLINED` |
+| 429 | Çok fazla giriş denemesi | `TOO_MANY_ATTEMPTS` |
+
+Beklenmeyen hatalarda ayrıntı istemciye gönderilmez, yalnızca loglanır.
+
+## Güvenlik
+
+- JWT `Authorization: Bearer` başlığından okunur; sunucu oturumu tutulmaz.
+- Geçici şifreli hesap, şifresini değiştirene kadar yalnızca `/me` adreslerini kullanabilir.
+- Token'lar yanıt gövdesinde döner. Next.js kullanılırsa kendi sunucusu bunları `HttpOnly` çerezde saklar; JavaFX bellekte tutar.
+- Tarayıcı doğrudan backend'e bağlanmadığı sürece CORS kapalı kalır.
+- Swagger yalnızca `dev` profilinde açıktır.
+
+## Bitti Sayılması İçin
+
+- [ ] Tüm endpoint'ler Swagger'da örnekleriyle görünüyor
+- [ ] Müşteri akışı uçtan uca HTTP testinden geçiyor
+- [ ] Token'sız istek, açık adresler dışında `401` alıyor
+- [ ] Kapsam dışı kayıt `404` dönüyor
+- [ ] Hiçbir yanıtta şifre hash'i veya entity iç alanı yok

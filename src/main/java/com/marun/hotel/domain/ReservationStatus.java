@@ -1,4 +1,4 @@
-package model;
+package com.marun.hotel.domain;
 
 public enum ReservationStatus {
     PENDING,

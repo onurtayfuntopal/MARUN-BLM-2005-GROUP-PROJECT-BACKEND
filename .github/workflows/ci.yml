@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: maven
+      - uses: docker/setup-buildx-action@v4
+      # Testler bu imajı kullanır. Etiket docker-compose.yml ile aynı olmalı.
+      - name: MinIO imajını derle
+        uses: docker/build-push-action@v7
+        with:
+          context: docker/minio
+          load: true
+          tags: marun-hotel/minio:RELEASE.2025-10-15T17-29-55Z
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Derle ve test et
+        run: ./mvnw -B verify
