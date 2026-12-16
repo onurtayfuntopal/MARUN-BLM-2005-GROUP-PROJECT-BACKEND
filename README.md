@@ -37,7 +37,7 @@ flowchart TD
     STO --> MIN
 ```
 
-Ayrıntılar ve faz planı: [docs/README.md](docs/README.md). Şu an **Faz 0 (kurulum)** tamamlandı.
+Ayrıntılar ve faz planı: [docs/README.md](docs/README.md). Şu an **Faz 0 (kurulum)** ve **Faz 1 (veritabanı)** tamamlandı.
 
 ---
 

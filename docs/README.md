@@ -26,7 +26,7 @@ flowchart LR
     F6 --> F7["7 Arayüz"]
 ```
 
-**Durum:** Faz 0 tamamlandı, sırada Faz 1 var.
+**Durum:** Faz 0 ve 1 tamamlandı, sırada Faz 2 var.
 
 Faz 3 ve 4 paralel yürüyebilir. Faz 5'teki fiyatlandırma motoru da Faz 2 biter bitmez başlayabilir.
 
