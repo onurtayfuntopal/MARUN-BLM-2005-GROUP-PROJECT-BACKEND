@@ -1,0 +1,20 @@
+# Varsayılan ayarlar canlı ortam içindir; geliştirme farkları application-dev.yaml dosyasındadır.
+spring:
+  application:
+    name: hotel
+  config:
+    import: optional:file:.env[.properties]
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:${DB_PORT:5433}/${DB_NAME:hotel}}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false

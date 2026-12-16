@@ -17,28 +17,33 @@ Java ile geliştirilen **Otel Zinciri ve Dinamik Rezervasyon Sistemi**, birden f
 
 ```mermaid
 flowchart TD
-    UI["Kullanıcı Arayüzü (CLI / GUI)"]
-    Controller["Uygulama Kontrolcüsü"]
-    HotelSvc["Otel ve Oda Servisi"]
-    ResSvc["Rezervasyon Servisi"]
-    PriceEngine["Dinamik Fiyatlandırma Motoru"]
-    GuestSvc["Müşteri Servisi"]
-    Repo["Veri Katmanı (Bellek / Dosya / Veritabanı)"]
+    UI["Arayüz (Next.js veya JavaFX, karar bekliyor)"]
+    API["Presentation: REST API"]
+    SEC["Security: JWT, rol ve kapsam"]
+    SVC["Business: servisler, dinamik fiyatlandırma"]
+    DOM["Domain: entity ve iş kuralları"]
+    REPO["Persistence"]
+    STO["Storage"]
+    PG[("PostgreSQL")]
+    MIN[("MinIO")]
 
-    UI --> Controller
-    Controller --> HotelSvc
-    Controller --> ResSvc
-    Controller --> GuestSvc
-    ResSvc --> HotelSvc
-    ResSvc --> PriceEngine
-    HotelSvc --> Repo
-    ResSvc --> Repo
-    GuestSvc --> Repo
+    UI --> SEC
+    SEC --> API
+    API --> SVC
+    SVC --> DOM
+    SVC --> REPO
+    SVC --> STO
+    REPO --> PG
+    STO --> MIN
 ```
+
+Ayrıntılar ve faz planı: [docs/README.md](docs/README.md). Şu an **Faz 0 (kurulum)** tamamlandı.
 
 ---
 
 ## Sınıf Diyagramı (OOP Tasarımı)
+
+> Mevcut modeli gösterir. Faz 2'de [hedef veri modeline](docs/ARCHITECTURE.md#4-veri-modeli) geçilecek.
 
 ```mermaid
 classDiagram
@@ -147,18 +152,25 @@ stateDiagram-v2
 
 ---
 
-## Önerilen Proje Yapısı
+## Proje Yapısı
 
 ```text
 MARUN-BLM-2005-GROUP-PROJECT/
-├── src/
-│   ├── model/          # HotelChain, Hotel, Room, Guest, Reservation
-│   ├── service/        # HotelService, ReservationService, DynamicPricingEngine
-│   ├── repository/     # Veri saklama ve erişim sınıfları
-│   └── Main.java       # Uygulama giriş noktası
-├── README.md
-├── REQUIREMENTS.md
-└── .gitignore
+├── docker/minio/            # Kaynak koddan derlenen MinIO imajı
+├── docs/                    # Mimari ve faz dokümanları
+├── src/main/java/com/marun/hotel/
+│   ├── domain/              # HotelChain, Hotel, Room, Guest, Reservation
+│   ├── persistence/         # Repository'ler
+│   ├── storage/             # MinIO erişimi
+│   ├── security/            # Kimlik ve yetkilendirme
+│   ├── service/             # İş kuralları, fiyatlandırma
+│   ├── web/                 # REST controller'ları
+│   └── config/              # Spring yapılandırması
+├── src/main/resources/      # Ayarlar ve veritabanı migration'ları
+├── src/test/
+├── docker-compose.yml
+├── Dockerfile               # Backend imajı
+└── pom.xml
 ```
 
 ---
@@ -167,21 +179,61 @@ MARUN-BLM-2005-GROUP-PROJECT/
 
 ### Gereksinimler
 
-- Java Development Kit (JDK) 17 veya üzeri
+- JDK 17 veya üzeri
+- Docker Desktop (çalışır durumda)
 
-### Derleme ve Çalıştırma
+Maven kurmak gerekmez. Komutlar PowerShell içindir; macOS ve Linux'ta `.\mvnw.cmd` yerine `./mvnw` kullanın.
 
-```bash
-# Depoyu klonlayın
-git clone <repo-url>
-cd MARUN-BLM-2005-GROUP-PROJECT
+### İlk kurulum
 
-# Kaynak kodları derleyin
-javac -encoding UTF-8 -d out -sourcepath src src/Main.java
+1. Ayar dosyasını oluşturun ve içindeki şifreleri değiştirin:
 
-# Uygulamayı çalıştırın
-java -cp out Main
+   ```powershell
+   Copy-Item .env.example .env
+   ```
+
+2. PostgreSQL ve MinIO'yu başlatın. İlk seferde MinIO kaynak koddan derlendiği için birkaç dakika sürer:
+
+   ```powershell
+   docker compose up -d --build
+   ```
+
+3. Backend'i başlatın:
+
+   ```powershell
+   .\mvnw.cmd spring-boot:run
+   ```
+
+IDE'den çalıştırırken `HotelApplication` için aktif profili `dev` yapın.
+
+| Adres | İçerik |
+| --- | --- |
+| <http://localhost:8080/actuator/health> | Sağlık durumu |
+| <http://localhost:8080/swagger-ui.html> | API dokümanı |
+| <http://localhost:9001> | MinIO konsolu |
+| `localhost:5433` | PostgreSQL |
+
+### Diğer komutlar
+
+Testler (Docker açık ve MinIO imajı derlenmiş olmalı):
+
+```powershell
+.\mvnw.cmd verify
 ```
+
+Backend dahil her şeyi Docker'da çalıştırma:
+
+```powershell
+docker compose --profile app up -d --build
+```
+
+Durdurma (veriler korunur):
+
+```powershell
+docker compose --profile app down
+```
+
+Port çakışırsa `.env` içindeki port değerlerini değiştirin. Veritabanı ilk kez oluştuktan sonra `.env`'deki şifreyi değiştirmek mevcut veritabanını etkilemez.
 
 ---
 

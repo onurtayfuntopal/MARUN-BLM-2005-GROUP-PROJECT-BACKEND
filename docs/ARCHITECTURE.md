@@ -1,16 +1,19 @@
 # Sistem Mimarisi — Otel Zinciri ve Dinamik Rezervasyon Sistemi
 
-> **Durum: Taslak.** Bu doküman hedef mimariyi anlatır, henüz uygulanmamıştır. Teknoloji seçimleri 1. bölümdeki onaylara bağlıdır.
+> **Durum:** Kararlar kesinleşti, uygulama başlamadı. Faz dokümanları için [docs/README.md](README.md) dosyasına bakın.
 
-## 1. Onay Bekleyen Konular
+## 1. Kararlar
 
-| Konu | Neden önemli | Kimden |
-| --- | --- | --- |
-| Harici kütüphane kullanımı | [REQUIREMENTS.md](../REQUIREMENTS.md) "harici kütüphane yok" ve "veriler bellekte saklanır" diyor; Spring Boot, PostgreSQL sürücüsü ve MinIO SDK bununla çelişiyor | Hoca / ekip |
-| Arayüz: Next.js veya JavaFX | Yalnızca son fazı etkiler; ikisi de aynı REST API'yi kullanır | Hoca |
-| Ödeme | Öneri: simülasyon | Ekip |
-| Ücretsiz iptal süresi | Öneri: girişten 48 saat öncesine kadar | Ekip |
-| Sadık müşteri tanımı | Öneri: aynı zincirde tamamlanmış en az 3 konaklama | Ekip |
+| Konu | Karar |
+| --- | --- |
+| Harici kütüphaneler | Kullanılacak (Spring Boot ve aşağıdaki teknolojiler) |
+| Veritabanı | PostgreSQL |
+| Görsel depolama | MinIO; [kaynak koddan derlenen imajla](phases/00-setup.md#minio-imajı) |
+| Ödeme | Simülasyon; gerçek kart bilgisi alınmaz ve saklanmaz |
+| Ücretsiz iptal | Otelin giriş saatinden 48 saat öncesine kadar |
+| Sadık müşteri | Aynı zincirde tamamlanmış (`CHECKED_OUT`) en az 3 konaklama |
+| Ödenmemiş rezervasyon | 15 dakika sonra otomatik iptal |
+| Arayüz | **Açık:** Next.js veya JavaFX. Son faza bırakıldı, backend'i etkilemez |
 
 ## 2. Katmanlar
 
@@ -44,7 +47,7 @@ Kurallar:
 - Domain sınıfları aynı zamanda JPA entity olarak kullanılır.
 - Kapsam kontrolü (hangi zincir, hangi otel) Business katmanında da uygulanır.
 
-**Önerilen teknolojiler:** Java 17+, Spring Boot, Spring Security, Spring Data JPA, Flyway, OpenAPI/Swagger, Testcontainers, PostgreSQL, MinIO, Docker Compose.
+**Teknolojiler:** Java 17+, Maven, Spring Boot, Spring Security, Spring Data JPA, Flyway, OpenAPI/Swagger, Testcontainers, PostgreSQL, MinIO, Docker Compose.
 
 ## 3. Roller ve Yetkilendirme
 
@@ -80,9 +83,12 @@ erDiagram
     GUEST ||--o{ RESERVATION : yapar
     ROOM ||--o{ RESERVATION : ayrilir
     RESERVATION ||--|{ RESERVATION_NIGHT : fiyatlanir
+    RESERVATION ||--o{ RESERVATION_ADJUSTMENT : indirilir
     RESERVATION ||--o{ PAYMENT : odenir
     RESERVATION ||--o{ RESERVATION_HISTORY : izlenir
 ```
+
+Tablo ve kısıt ayrıntıları: [Faz 1 — Veritabanı](phases/01-database.md).
 
 Temel kararlar:
 
@@ -108,7 +114,7 @@ Temel kararlar:
 | Mevcut durum | Hedef |
 | --- | --- |
 | Müsaitlik ve doluluk bellekteki listelerden hesaplanıyor | Veritabanı sorgusuyla hesaplanır |
-| `PENDING` rezervasyon odayı süresiz tutuyor | 15 dakika sonra otomatik iptal edilir (öneri) |
+| `PENDING` rezervasyon odayı süresiz tutuyor | 15 dakika sonra otomatik iptal edilir |
 | Gelmeyen misafir için durum yok | `NO_SHOW` eklenir |
 | Bakımdaki oda için durum yok | Odaya `OUT_OF_SERVICE` durumu eklenir |
 | `RoomType` enum, fiyat ve kapasite `Room` içinde | `RoomType` entity olur; fiyat ve kapasite ona taşınır |
@@ -121,11 +127,15 @@ Temel kararlar:
 
 ## 8. Uygulama Sırası
 
-| Faz | İçerik | Bitti sayılması için |
+En alt katmandan en üste doğru ilerlenir. Her faz, altındaki fazların bitmiş olmasına dayanır.
+
+| Faz | Katman | Bitti sayılması için |
 | --- | --- | --- |
-| 0 | Proje iskeleti, Docker Compose | Servisler ayağa kalkıyor |
-| 1 | Domain, veritabanı şeması, repository, MinIO | Çakışma testi geçiyor |
-| 2 | Hesap, rol, kapsam, JWT | Müdür başka otele erişemiyor |
-| 3 | Otel, misafir, fiyat, rezervasyon servisleri | İş kuralı testleri geçiyor |
-| 4 | REST endpoint'leri, Swagger | Uçtan uca rezervasyon yapılıyor |
-| 5 | Next.js veya JavaFX | Ana akışlar ekrandan çalışıyor |
+| [0](phases/00-setup.md) | Proje iskeleti ve altyapı | Uygulama, PostgreSQL ve MinIO ayağa kalkıyor |
+| [1](phases/01-database.md) | Veritabanı şeması | Çakışan rezervasyonu veritabanı reddediyor |
+| [2](phases/02-domain-persistence.md) | Domain ve persistence | Entity'ler şemayla uyumlu, sorgular testli |
+| [3](phases/03-storage.md) | Görsel depolama | Görsel yüklenip okunabiliyor ve silinebiliyor |
+| [4](phases/04-security.md) | Kimlik ve yetkilendirme | Müdür başka otele erişemiyor |
+| [5](phases/05-business.md) | İş kuralları | Rezervasyon akışı servis seviyesinde çalışıyor |
+| [6](phases/06-api.md) | REST API | Uçtan uca rezervasyon HTTP ile yapılıyor |
+| [7](phases/07-ui.md) | Arayüz (ertelendi) | Ana akışlar ekrandan çalışıyor |

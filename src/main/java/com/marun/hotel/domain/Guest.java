@@ -1,4 +1,4 @@
-package model;
+package com.marun.hotel.domain;
 
 import java.util.ArrayList;
 import java.util.Collections;
