@@ -68,8 +68,8 @@ Gizli değerler repoya girmez. `.env.example` commit edilir, `.env` `.gitignore`
 | `BACKEND_PORT` | Docker'da çalışan backend |
 | `MINIO_ENDPOINT`, `MINIO_BUCKET` | Backend'in MinIO adresi (varsayılan `http://localhost:9000`, Docker içinde `http://minio:9000`) ve bucket (varsayılan `hotel-media`) |
 | `MEDIA_PUBLIC_BASE_URL` | Görsellerin tarayıcıdan erişilen adresi (varsayılan `http://localhost:9000`) |
-| `JWT_SECRET` | Faz 4'te eklenir; en az 256 bit imza anahtarı |
-| `SUPER_ADMIN_EMAIL`, `SUPER_ADMIN_PASSWORD` | Faz 4'te eklenir; ilk yönetici hesabı |
+| `JWT_SECRET` | Access token imza anahtarı, en az 32 karakter; varsayılanı yok, verilmezse uygulama açılmaz |
+| `SUPER_ADMIN_EMAIL`, `SUPER_ADMIN_PASSWORD` | İsteğe bağlı; sistemde hiç süper admin yoksa açılışta bu hesap oluşturulur |
 
 Varsayılan ayarlar canlı ortam için güvenlidir. Swagger, ayrıntılı sağlık bilgisi ve ileride örnek veri yalnızca `dev` profilinde açılır. Testler varsayılan ayarlarla ve Testcontainers ile çalışır.
 

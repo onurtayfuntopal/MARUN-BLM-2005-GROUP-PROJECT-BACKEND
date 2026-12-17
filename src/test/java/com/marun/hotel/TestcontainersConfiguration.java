@@ -43,6 +43,7 @@ public class TestcontainersConfiguration {
             registry.add("app.storage.access-key", () -> MINIO_ACCESS_KEY);
             registry.add("app.storage.secret-key", () -> MINIO_SECRET_KEY);
             registry.add("app.storage.bucket", () -> "test-media");
+            registry.add("app.security.jwt-secret", () -> "test-jwt-secret-only-for-tests-0123456789");
         };
     }
 }

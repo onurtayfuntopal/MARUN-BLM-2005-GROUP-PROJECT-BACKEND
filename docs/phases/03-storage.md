@@ -72,7 +72,7 @@ Bu sıra Spring'in transaction senkronizasyonuyla kurulur: yüklemede dosya tran
 - [x] Dosya doğrulayıcıyı yaz
 - [x] `MediaService`: yükle, sil, sırala, kapak seç
 
-Yetki kontrolü Faz 4'teki `AccessPolicy` hazır olunca `MediaService`'e eklenir.
+Görselleri değiştiren her metot `CurrentUser` alır ve otelde `HOTEL_EDIT` yetkisini kontrol eder (Faz 4). Listeleme herkese açıktır.
 
 ## Bitti Sayılması İçin
 

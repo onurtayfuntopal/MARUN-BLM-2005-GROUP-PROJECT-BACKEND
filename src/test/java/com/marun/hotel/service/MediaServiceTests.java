@@ -12,6 +12,8 @@ import com.marun.hotel.domain.media.MediaFile;
 import com.marun.hotel.persistence.HotelChainRepository;
 import com.marun.hotel.persistence.HotelRepository;
 import com.marun.hotel.persistence.RoomTypeRepository;
+import com.marun.hotel.security.CurrentUser;
+import com.marun.hotel.security.Grant;
 import java.io.ByteArrayInputStream;
 import java.math.BigDecimal;
 import java.net.URI;
@@ -40,6 +42,8 @@ import org.springframework.transaction.support.TransactionTemplate;
 class MediaServiceTests {
 
     private static final HttpClient HTTP = HttpClient.newHttpClient();
+    private static final CurrentUser ADMIN = new CurrentUser(UUID.randomUUID(), "admin@test.example", false,
+            List.of(Grant.superAdmin()));
 
     @Autowired private MediaService media;
     @Autowired private HotelChainRepository chains;
@@ -71,7 +75,7 @@ class MediaServiceTests {
     void uploadedImageIsPubliclyReadableUntilDeleted() throws Exception {
         byte[] png = png(1000);
 
-        MediaImage image = media.uploadHotelImage(hotel.getId(), new ByteArrayInputStream(png));
+        MediaImage image = media.uploadHotelImage(ADMIN, hotel.getId(), new ByteArrayInputStream(png));
 
         assertThat(image.contentType()).isEqualTo("image/png");
         assertThat(image.sizeBytes()).isEqualTo(1000);
@@ -82,7 +86,7 @@ class MediaServiceTests {
         assertThat(response.body()).isEqualTo(png);
         assertThat(response.headers().firstValue("Content-Type")).contains("image/png");
 
-        media.delete(image.id());
+        media.delete(ADMIN, image.id());
 
         assertThat(get(image.url()).statusCode()).isNotEqualTo(200);
         assertThat(media.hotelImages(hotel.getId())).isEmpty();
@@ -92,7 +96,7 @@ class MediaServiceTests {
     void rejectsTextFileRegardlessOfName() {
         byte[] text = "bu dosyanın adı foto.jpg ama içi metin".getBytes(StandardCharsets.UTF_8);
 
-        assertThatThrownBy(() -> media.uploadHotelImage(hotel.getId(), new ByteArrayInputStream(text)))
+        assertThatThrownBy(() -> media.uploadHotelImage(ADMIN, hotel.getId(), new ByteArrayInputStream(text)))
                 .isInstanceOf(DomainException.class)
                 .extracting(e -> ((DomainException) e).getCode()).isEqualTo(DomainException.UNSUPPORTED_FILE);
         assertThat(mediaCount()).isZero();
@@ -102,24 +106,24 @@ class MediaServiceTests {
     void rejectsFilesOverFiveMegabytesAndEmptyFiles() {
         byte[] large = png((int) MediaFile.MAX_SIZE_BYTES + 1);
 
-        assertThatThrownBy(() -> media.uploadHotelImage(hotel.getId(), new ByteArrayInputStream(large)))
+        assertThatThrownBy(() -> media.uploadHotelImage(ADMIN, hotel.getId(), new ByteArrayInputStream(large)))
                 .extracting(e -> ((DomainException) e).getCode()).isEqualTo(DomainException.FILE_TOO_LARGE);
-        assertThatThrownBy(() -> media.uploadHotelImage(hotel.getId(), new ByteArrayInputStream(new byte[0])))
+        assertThatThrownBy(() -> media.uploadHotelImage(ADMIN, hotel.getId(), new ByteArrayInputStream(new byte[0])))
                 .extracting(e -> ((DomainException) e).getCode()).isEqualTo(DomainException.VALIDATION_FAILED);
 
-        MediaImage exact = media.uploadHotelImage(hotel.getId(), new ByteArrayInputStream(png((int) MediaFile.MAX_SIZE_BYTES)));
+        MediaImage exact = media.uploadHotelImage(ADMIN, hotel.getId(), new ByteArrayInputStream(png((int) MediaFile.MAX_SIZE_BYTES)));
         assertThat(exact.sizeBytes()).isEqualTo(MediaFile.MAX_SIZE_BYTES);
     }
 
     @Test
     void limitsImagesPerHotelAndPerRoomTypeSeparately() {
         for (int i = 0; i < MediaFile.MAX_PER_OWNER; i++) {
-            media.uploadHotelImage(hotel.getId(), new ByteArrayInputStream(png(100)));
+            media.uploadHotelImage(ADMIN, hotel.getId(), new ByteArrayInputStream(png(100)));
         }
 
-        assertThatThrownBy(() -> media.uploadHotelImage(hotel.getId(), new ByteArrayInputStream(png(100))))
+        assertThatThrownBy(() -> media.uploadHotelImage(ADMIN, hotel.getId(), new ByteArrayInputStream(png(100))))
                 .extracting(e -> ((DomainException) e).getCode()).isEqualTo(DomainException.MEDIA_LIMIT);
-        MediaImage roomImage = media.uploadRoomTypeImage(suite.getId(), new ByteArrayInputStream(png(100)));
+        MediaImage roomImage = media.uploadRoomTypeImage(ADMIN, suite.getId(), new ByteArrayInputStream(png(100)));
 
         assertThat(roomImage.cover()).as("oda tipinin kendi kapağı").isTrue();
         assertThat(roomImage.url()).contains("/room-types/" + suite.getId() + "/");
@@ -134,7 +138,7 @@ class MediaServiceTests {
         MediaImage second = upload();
         MediaImage third = upload();
 
-        media.delete(first.id());
+        media.delete(ADMIN, first.id());
 
         List<MediaImage> images = media.hotelImages(hotel.getId());
         assertThat(images).extracting(MediaImage::id).containsExactly(second.id(), third.id());
@@ -148,17 +152,17 @@ class MediaServiceTests {
         MediaImage second = upload();
         MediaImage third = upload();
 
-        assertThat(media.setCover(third.id()).cover()).isTrue();
-        List<MediaImage> reordered = media.reorder(first.id(), List.of(third.id(), first.id(), second.id()));
+        assertThat(media.setCover(ADMIN, third.id()).cover()).isTrue();
+        List<MediaImage> reordered = media.reorder(ADMIN, first.id(), List.of(third.id(), first.id(), second.id()));
 
         assertThat(reordered).extracting(MediaImage::id).containsExactly(third.id(), first.id(), second.id());
         assertThat(media.hotelImages(hotel.getId())).extracting(MediaImage::id, MediaImage::cover).containsExactly(
                 org.assertj.core.groups.Tuple.tuple(third.id(), true),
                 org.assertj.core.groups.Tuple.tuple(first.id(), false),
                 org.assertj.core.groups.Tuple.tuple(second.id(), false));
-        assertThatThrownBy(() -> media.reorder(first.id(), List.of(first.id(), second.id())))
+        assertThatThrownBy(() -> media.reorder(ADMIN, first.id(), List.of(first.id(), second.id())))
                 .isInstanceOf(DomainException.class);
-        assertThatThrownBy(() -> media.reorder(first.id(), List.of(first.id(), first.id(), second.id())))
+        assertThatThrownBy(() -> media.reorder(ADMIN, first.id(), List.of(first.id(), first.id(), second.id())))
                 .isInstanceOf(DomainException.class);
     }
 
@@ -166,7 +170,7 @@ class MediaServiceTests {
     @Test
     void removesStoredFileWhenTransactionRollsBack() throws Exception {
         MediaImage image = tx.execute(status -> {
-            MediaImage uploaded = media.uploadHotelImage(hotel.getId(), new ByteArrayInputStream(png(100)));
+            MediaImage uploaded = media.uploadHotelImage(ADMIN, hotel.getId(), new ByteArrayInputStream(png(100)));
             status.setRollbackOnly();
             return uploaded;
         });
@@ -181,7 +185,7 @@ class MediaServiceTests {
         MediaImage image = upload();
 
         tx.executeWithoutResult(status -> {
-            media.delete(image.id());
+            media.delete(ADMIN, image.id());
             status.setRollbackOnly();
         });
 
@@ -191,14 +195,38 @@ class MediaServiceTests {
 
     @Test
     void unknownOwnerOrImageIsNotFound() {
-        assertThatThrownBy(() -> media.uploadHotelImage(UUID.randomUUID(), new ByteArrayInputStream(png(100))))
+        assertThatThrownBy(() -> media.uploadHotelImage(ADMIN, UUID.randomUUID(), new ByteArrayInputStream(png(100))))
                 .extracting(e -> ((DomainException) e).getCode()).isEqualTo(DomainException.NOT_FOUND);
-        assertThatThrownBy(() -> media.delete(UUID.randomUUID()))
+        assertThatThrownBy(() -> media.delete(ADMIN, UUID.randomUUID()))
                 .extracting(e -> ((DomainException) e).getCode()).isEqualTo(DomainException.NOT_FOUND);
     }
 
+    @Test
+    void onlyStaffOfTheHotelMayChangeImages() {
+        Hotel other = hotels.save(new Hotel(chain, "Diğer Otel", "Bursa", "Nilüfer", 3));
+        MediaImage image = upload();
+        CurrentUser otherManager = user(Grant.hotelManager(chain.getId(), other.getId()));
+        CurrentUser receptionist = user(Grant.receptionist(chain.getId(), hotel.getId()));
+        CurrentUser manager = user(Grant.hotelManager(chain.getId(), hotel.getId()));
+        CurrentUser chainAdmin = user(Grant.chainAdmin(chain.getId()));
+
+        assertThatThrownBy(() -> media.uploadHotelImage(otherManager, hotel.getId(), new ByteArrayInputStream(png(100))))
+                .as("başka otelin müdürü: kayıt yokmuş gibi").hasFieldOrPropertyWithValue("code", DomainException.NOT_FOUND);
+        assertThatThrownBy(() -> media.delete(otherManager, image.id()))
+                .hasFieldOrPropertyWithValue("code", DomainException.NOT_FOUND);
+        assertThatThrownBy(() -> media.setCover(receptionist, image.id()))
+                .as("resepsiyonun görsel yetkisi yok").hasFieldOrPropertyWithValue("code", DomainException.FORBIDDEN);
+        assertThat(media.uploadHotelImage(manager, hotel.getId(), new ByteArrayInputStream(png(100)))).isNotNull();
+        assertThat(media.uploadRoomTypeImage(chainAdmin, suite.getId(), new ByteArrayInputStream(png(100)))).isNotNull();
+        jdbc.update("DELETE FROM hotel WHERE id = ?", other.getId());
+    }
+
+    private static CurrentUser user(Grant grant) {
+        return new CurrentUser(UUID.randomUUID(), "personel@test.example", false, List.of(grant));
+    }
+
     private MediaImage upload() {
-        return media.uploadHotelImage(hotel.getId(), new ByteArrayInputStream(png(100)));
+        return media.uploadHotelImage(ADMIN, hotel.getId(), new ByteArrayInputStream(png(100)));
     }
 
     private int mediaCount() {

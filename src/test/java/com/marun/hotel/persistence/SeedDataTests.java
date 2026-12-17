@@ -37,6 +37,8 @@ class SeedDataTests {
         assertThat(count("room")).isEqualTo(40);
         assertThat(count("pricing_rule")).isEqualTo(10);
         assertThat(count("room_type_amenity")).isEqualTo(4 * 15);
+        assertThat(count("user_account")).isEqualTo(6);
+        assertThat(count("role_assignment")).isEqualTo(6);
     }
 
     @Test

@@ -10,6 +10,11 @@ public class DomainException extends RuntimeException {
     public static final String UNSUPPORTED_FILE = "UNSUPPORTED_FILE";
     public static final String FILE_TOO_LARGE = "FILE_TOO_LARGE";
     public static final String MEDIA_LIMIT = "MEDIA_LIMIT";
+    public static final String UNAUTHENTICATED = "UNAUTHENTICATED";
+    public static final String FORBIDDEN = "FORBIDDEN";
+    public static final String TOO_MANY_ATTEMPTS = "TOO_MANY_ATTEMPTS";
+    public static final String EMAIL_TAKEN = "EMAIL_TAKEN";
+    public static final String LAST_SUPER_ADMIN = "LAST_SUPER_ADMIN";
 
     private final String code;
 
