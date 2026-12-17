@@ -3,6 +3,7 @@ package com.marun.hotel;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Primary;
 import org.springframework.test.context.DynamicPropertyRegistrar;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.wait.strategy.Wait;
@@ -31,6 +32,13 @@ public class TestcontainersConfiguration {
                 .withEnv("MINIO_ROOT_PASSWORD", MINIO_SECRET_KEY)
                 .withExposedPorts(9000)
                 .waitingFor(Wait.forHttp("/minio/health/live").forPort(9000));
+    }
+
+    /** Servisler zamanı bu saatten alır; testler ileri alabilir. */
+    @Bean
+    @Primary
+    TestClock testClock() {
+        return new TestClock();
     }
 
     /** Testlerde tarayıcı adresi ile backend adresi aynıdır: konteynerin dışarı açılan portu. */

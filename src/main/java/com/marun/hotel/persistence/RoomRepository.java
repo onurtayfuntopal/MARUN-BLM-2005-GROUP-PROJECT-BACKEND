@@ -28,30 +28,62 @@ public interface RoomRepository extends JpaRepository<Room, UUID> {
             AND NOT EXISTS (
                 SELECT 1 FROM Reservation res
                 WHERE res.room = r
+                  AND res.id <> :exclude
                   AND res.stay.checkIn < :checkOut
                   AND res.stay.checkOut > :checkIn
                   AND (res.status IN :holding OR (res.status = :pending AND res.holdExpiresAt > :now)))
             """;
 
+    /** Hiçbir rezervasyonu hariç tutmamak için. */
+    UUID NO_RESERVATION = new UUID(0, 0);
+
     List<Room> findByHotelIdOrderByRoomNumber(UUID hotelId);
+
+    List<Room> findByRoomTypeIdOrderByRoomNumber(UUID roomTypeId);
+
+    /** Rezervasyon değişikliği için: verilen rezervasyonun kendisi odayı tutmuyor sayılır. */
+    default List<Room> findFreeRoomsExcept(UUID roomTypeId, StayPeriod stay, Instant now, UUID reservationId) {
+        return findFreeRooms(roomTypeId, stay.checkIn(), stay.checkOut(), now, RoomStatus.ACTIVE, RecordStatus.ACTIVE,
+                ReservationStatus.HOLDING_ROOM, ReservationStatus.PENDING, reservationId);
+    }
+
+    /** Oda değişikliği için: bu oda, verilen rezervasyon dışında o tarihlerde boş mu? */
+    default boolean isRoomFree(Room room, StayPeriod stay, Instant now, UUID exceptReservationId) {
+        return findFreeRoomsExcept(room.getRoomType().getId(), stay, now, exceptReservationId).contains(room);
+    }
+
+    /** Bakıma alma kontrolü: odada süren veya gelecekteki aktif rezervasyon var mı? */
+    @Query("""
+            SELECT count(res) > 0 FROM Reservation res
+            WHERE res.room.id = :roomId AND res.stay.checkOut > :today
+              AND (res.status IN :holding OR (res.status = :pending AND res.holdExpiresAt > :now))
+            """)
+    boolean hasActiveReservations(@Param("roomId") UUID roomId, @Param("today") LocalDate today,
+                                  @Param("now") Instant now,
+                                  @Param("holding") Collection<ReservationStatus> holding,
+                                  @Param("pending") ReservationStatus pending);
+
+    default boolean hasActiveReservations(UUID roomId, LocalDate today, Instant now) {
+        return hasActiveReservations(roomId, today, now, ReservationStatus.HOLDING_ROOM, ReservationStatus.PENDING);
+    }
 
     boolean existsByHotelIdAndRoomNumber(UUID hotelId, String roomNumber);
 
     /** Oda ataması için: tipe ait boş odalar, numara sırasıyla. */
     default List<Room> findFreeRooms(UUID roomTypeId, StayPeriod stay, Instant now) {
         return findFreeRooms(roomTypeId, stay.checkIn(), stay.checkOut(), now, RoomStatus.ACTIVE, RecordStatus.ACTIVE,
-                ReservationStatus.HOLDING_ROOM, ReservationStatus.PENDING);
+                ReservationStatus.HOLDING_ROOM, ReservationStatus.PENDING, NO_RESERVATION);
     }
 
     /** Şehirdeki otellerde, kişi sayısına yeten ve boş odası olan tipler. */
     default List<AvailableRoomType> findAvailableInCity(String cityKey, StayPeriod stay, int guests, Instant now) {
         return findAvailableInCity(cityKey, guests, stay.checkIn(), stay.checkOut(), now, RoomStatus.ACTIVE,
-                RecordStatus.ACTIVE, ReservationStatus.HOLDING_ROOM, ReservationStatus.PENDING);
+                RecordStatus.ACTIVE, ReservationStatus.HOLDING_ROOM, ReservationStatus.PENDING, NO_RESERVATION);
     }
 
     default List<AvailableRoomType> findAvailableInHotel(UUID hotelId, StayPeriod stay, int guests, Instant now) {
         return findAvailableInHotel(hotelId, guests, stay.checkIn(), stay.checkOut(), now, RoomStatus.ACTIVE,
-                RecordStatus.ACTIVE, ReservationStatus.HOLDING_ROOM, ReservationStatus.PENDING);
+                RecordStatus.ACTIVE, ReservationStatus.HOLDING_ROOM, ReservationStatus.PENDING, NO_RESERVATION);
     }
 
     @Query("SELECT r FROM Room r WHERE r.roomType.id = :roomTypeId AND " + FREE_ROOM + " ORDER BY r.roomNumber")
@@ -59,7 +91,7 @@ public interface RoomRepository extends JpaRepository<Room, UUID> {
                              @Param("checkOut") LocalDate checkOut, @Param("now") Instant now,
                              @Param("sellable") RoomStatus sellable, @Param("active") RecordStatus active,
                              @Param("holding") Collection<ReservationStatus> holding,
-                             @Param("pending") ReservationStatus pending);
+                             @Param("pending") ReservationStatus pending, @Param("exclude") UUID exclude);
 
     @Query("""
             SELECT new com.marun.hotel.persistence.AvailableRoomType(r.roomType, COUNT(r))
@@ -75,7 +107,8 @@ public interface RoomRepository extends JpaRepository<Room, UUID> {
                                                 @Param("sellable") RoomStatus sellable,
                                                 @Param("active") RecordStatus active,
                                                 @Param("holding") Collection<ReservationStatus> holding,
-                                                @Param("pending") ReservationStatus pending);
+                                                @Param("pending") ReservationStatus pending,
+                                             @Param("exclude") UUID exclude);
 
     @Query("""
             SELECT new com.marun.hotel.persistence.AvailableRoomType(r.roomType, COUNT(r))
@@ -91,5 +124,6 @@ public interface RoomRepository extends JpaRepository<Room, UUID> {
                                                  @Param("sellable") RoomStatus sellable,
                                                  @Param("active") RecordStatus active,
                                                  @Param("holding") Collection<ReservationStatus> holding,
-                                                 @Param("pending") ReservationStatus pending);
+                                                 @Param("pending") ReservationStatus pending,
+                                             @Param("exclude") UUID exclude);
 }

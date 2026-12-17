@@ -23,6 +23,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -143,6 +144,46 @@ public class Reservation extends BaseEntity {
 
     public boolean isPriced() {
         return !nights.isEmpty();
+    }
+
+    /**
+     * İlk gecenin indirimler düşüldükten sonraki ücreti: {@code ilk gece × toplam / ara toplam}, kuruşa yuvarlanır.
+     * Geç iptal ve gelmemede kesilen tutardır.
+     */
+    public BigDecimal firstNightCharge() {
+        if (nights.isEmpty() || subtotal.signum() == 0) {
+            return Checks.money(BigDecimal.ZERO);
+        }
+        return nights.getFirst().price().multiply(totalPrice).divide(subtotal, 2, RoundingMode.HALF_UP);
+    }
+
+    /**
+     * Tarih, oda tipi veya kişi sayısı değişikliği. Ödeme bekleyen rezervasyonun süresi uzamaz. Fiyat ardından
+     * {@link #applyPricing} ile yeniden yazılmalıdır.
+     */
+    public void reschedule(RoomType newRoomType, Room newRoom, StayPeriod newStay, int newGuestCount, UUID by,
+                           Instant now) {
+        requireStatus("Yalnızca aktif ve giriş yapılmamış rezervasyon değiştirilebilir",
+                ReservationStatus.PENDING, ReservationStatus.CONFIRMED);
+        if (isHoldExpired(now)) {
+            throw new DomainException(DomainException.HOLD_EXPIRED, "Ödeme süresi doldu");
+        }
+        Checks.required(newRoomType, "Oda tipi boş olamaz");
+        if (!newRoomType.getHotel().equals(hotel)) {
+            throw DomainException.invalid("Rezervasyon başka bir otele taşınamaz");
+        }
+        if (!newRoomType.fits(newGuestCount) || !Checks.required(newRoom, "Oda boş olamaz").getRoomType().fits(newGuestCount)) {
+            throw DomainException.invalid("Kişi sayısı oda kapasitesini aşıyor");
+        }
+        String before = stay.checkIn() + "–" + stay.checkOut() + ", " + roomType.getName() + ", oda " + room.getRoomNumber();
+        assignRoom(newRoom);
+        this.roomType = newRoomType;
+        this.stay = Checks.required(newStay, "Tarihler boş olamaz");
+        this.guestCount = newGuestCount;
+        this.nights.clear();
+        this.adjustments.clear();
+        history.add(new ReservationHistory(status, status, by, now, "Değişti: " + before + " → " + newStay.checkIn()
+                + "–" + newStay.checkOut() + ", " + newRoomType.getName() + ", oda " + newRoom.getRoomNumber()));
     }
 
     // --- Durum geçişleri ---
