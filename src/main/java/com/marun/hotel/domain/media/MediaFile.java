@@ -17,6 +17,8 @@ public class MediaFile extends BaseEntity {
 
     public static final Set<String> ALLOWED_CONTENT_TYPES = Set.of("image/jpeg", "image/png", "image/webp");
     public static final long MAX_SIZE_BYTES = 5L * 1024 * 1024;
+    /** Otel ve oda tipi başına ayrı ayrı. */
+    public static final int MAX_PER_OWNER = 10;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     private Hotel hotel;
@@ -41,11 +43,11 @@ public class MediaFile extends BaseEntity {
         this.roomType = roomType;
         this.objectKey = Checks.text(objectKey, 255, "Dosya anahtarı");
         if (!ALLOWED_CONTENT_TYPES.contains(contentType)) {
-            throw new DomainException("UNSUPPORTED_FILE", "Yalnızca JPEG, PNG ve WebP görseller yüklenebilir");
+            throw new DomainException(DomainException.UNSUPPORTED_FILE, "Yalnızca JPEG, PNG ve WebP görseller yüklenebilir");
         }
         this.contentType = contentType;
         if (sizeBytes <= 0 || sizeBytes > MAX_SIZE_BYTES) {
-            throw new DomainException("FILE_TOO_LARGE", "Görsel en fazla 5 MB olabilir");
+            throw new DomainException(DomainException.FILE_TOO_LARGE, "Görsel en fazla 5 MB olabilir");
         }
         this.sizeBytes = sizeBytes;
     }
@@ -70,6 +72,11 @@ public class MediaFile extends BaseEntity {
 
     public void unmarkAsCover() {
         cover = false;
+    }
+
+    /** Görsel otelin kendisine mi ait (oda tipine değil)? */
+    public boolean isHotelImage() {
+        return roomType == null;
     }
 
     public Hotel getHotel() {

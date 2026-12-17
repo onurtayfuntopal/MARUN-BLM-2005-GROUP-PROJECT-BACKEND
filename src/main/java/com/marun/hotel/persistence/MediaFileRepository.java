@@ -8,11 +8,14 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface MediaFileRepository extends JpaRepository<MediaFile, UUID> {
 
     /** Otelin kendi görselleri; oda tipi görselleri hariç. */
-    List<MediaFile> findByHotelIdAndRoomTypeIsNullOrderBySortOrder(UUID hotelId);
+    List<MediaFile> findByHotelIdAndRoomTypeIsNullOrderBySortOrderAscCreatedAtAsc(UUID hotelId);
 
-    List<MediaFile> findByRoomTypeIdOrderBySortOrder(UUID roomTypeId);
+    List<MediaFile> findByRoomTypeIdOrderBySortOrderAscCreatedAtAsc(UUID roomTypeId);
 
-    long countByHotelIdAndRoomTypeIsNull(UUID hotelId);
-
-    long countByRoomTypeId(UUID roomTypeId);
+    /** Aynı sahibin (otel veya oda tipi) görselleri, gösterim sırasıyla. */
+    default List<MediaFile> findSiblings(MediaFile file) {
+        return file.isHotelImage()
+                ? findByHotelIdAndRoomTypeIsNullOrderBySortOrderAscCreatedAtAsc(file.getHotel().getId())
+                : findByRoomTypeIdOrderBySortOrderAscCreatedAtAsc(file.getRoomType().getId());
+    }
 }

@@ -8,10 +8,24 @@ spring:
     url: ${DB_URL:jdbc:postgresql://localhost:${DB_PORT:5433}/${DB_NAME:hotel}}
     username: ${DB_USER}
     password: ${DB_PASSWORD}
+  servlet:
+    multipart:
+      # Görsel sınırı 5 MB; istek gövdesi biraz daha büyük olabilir. Asıl kontrol MediaService'te.
+      max-file-size: 5MB
+      max-request-size: 6MB
   jpa:
     open-in-view: false
     hibernate:
       ddl-auto: validate
+
+app:
+  storage:
+    endpoint: ${MINIO_ENDPOINT:http://localhost:${MINIO_PORT:9000}}
+    access-key: ${MINIO_ACCESS_KEY}
+    secret-key: ${MINIO_SECRET_KEY}
+    bucket: ${MINIO_BUCKET:hotel-media}
+    # Tarayıcının görselleri okuduğu adres; Docker içindeki adresten farklıdır.
+    public-base-url: ${MEDIA_PUBLIC_BASE_URL:http://localhost:${MINIO_PORT:9000}}
 
 springdoc:
   api-docs:

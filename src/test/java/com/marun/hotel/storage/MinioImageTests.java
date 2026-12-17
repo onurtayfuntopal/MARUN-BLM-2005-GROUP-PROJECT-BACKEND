@@ -2,6 +2,7 @@ package com.marun.hotel.storage;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.marun.hotel.TestcontainersConfiguration;
 import io.minio.BucketExistsArgs;
 import io.minio.MakeBucketArgs;
 import io.minio.MinioClient;
@@ -24,8 +25,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 @Testcontainers
 class MinioImageTests {
 
-    /** Önce derlenmeli: docker compose build minio */
-    private static final String IMAGE = "marun-hotel/minio:RELEASE.2025-10-15T17-29-55Z";
+    private static final String IMAGE = TestcontainersConfiguration.MINIO_IMAGE;
     private static final String ACCESS_KEY = "test-access";
     private static final String SECRET_KEY = "test-secret-key";
     private static final String BUCKET = "test-media";

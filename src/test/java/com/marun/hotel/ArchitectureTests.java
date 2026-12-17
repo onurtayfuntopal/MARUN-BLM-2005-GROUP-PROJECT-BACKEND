@@ -28,6 +28,12 @@ class ArchitectureTests {
             .that().resideInAPackage("..web..")
             .should().dependOnClassesThat().resideInAPackage("com.marun.hotel.persistence..");
 
+    /** Servisler depolamayı yalnızca domain'deki FileStorage arayüzü üzerinden kullanır. */
+    @ArchTest
+    static final ArchRule serviceDoesNotDependOnStorage = noClasses()
+            .that().resideInAPackage("com.marun.hotel.service..")
+            .should().dependOnClassesThat().resideInAPackage("com.marun.hotel.storage..");
+
     @ArchTest
     static final ArchRule onlyStorageUsesMinio = noClasses()
             .that().resideOutsideOfPackage("com.marun.hotel.storage..")
