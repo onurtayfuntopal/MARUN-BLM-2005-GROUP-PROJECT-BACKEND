@@ -4,8 +4,9 @@ name: marun-hotel
 
 services:
   postgres:
-    # Sürüm TestcontainersConfiguration ile aynı olmalı.
-    image: postgres:17.12-alpine3.23
+    build: docker/postgres
+    image: marun-hotel/postgres:17.12
+    pull_policy: build
     environment:
       POSTGRES_DB: ${DB_NAME:-hotel}
       POSTGRES_USER: ${DB_USER:?.env dosyasi eksik, .env.example dosyasini kopyalayin}
@@ -14,11 +15,7 @@ services:
       - "127.0.0.1:${DB_PORT:-5433}:5432"
     volumes:
       - postgres-data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
-      interval: 5s
-      timeout: 3s
-      retries: 10
+    # Sağlık kontrolü docker/postgres/Dockerfile içinde tanımlı.
     restart: unless-stopped
 
   minio:

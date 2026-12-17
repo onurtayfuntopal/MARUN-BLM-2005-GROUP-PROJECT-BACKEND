@@ -1,4 +1,4 @@
-FROM eclipse-temurin:17.0.21.1_2-jdk-alpine-3.23 AS build
+FROM eclipse-temurin:25.0.5.1_2-jdk-alpine-3.23 AS build
 WORKDIR /app
 COPY .mvn .mvn
 COPY mvnw pom.xml ./
@@ -7,7 +7,7 @@ COPY src src
 # Testler Docker gerektirdiği için imaj derlenirken değil, CI'da çalışır.
 RUN ./mvnw -q -B -DskipTests package
 
-FROM eclipse-temurin:17.0.21.1_2-jre-alpine-3.23
+FROM eclipse-temurin:25.0.5.1_2-jre-alpine-3.23
 RUN addgroup -S app && adduser -S -G app app
 WORKDIR /app
 COPY --from=build /app/target/hotel-*.jar app.jar

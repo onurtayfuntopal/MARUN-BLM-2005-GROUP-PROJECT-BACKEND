@@ -17,6 +17,12 @@ class ArchitectureTests {
                     "com.marun.hotel.persistence..", "com.marun.hotel.storage..", "com.marun.hotel.security..",
                     "com.marun.hotel.service..", "com.marun.hotel.web..", "com.marun.hotel.config..");
 
+    /** Domain JPA anotasyonlarını kullanabilir, Spring'i kullanamaz. */
+    @ArchTest
+    static final ArchRule domainDoesNotDependOnSpring = noClasses()
+            .that().resideInAPackage("..domain..")
+            .should().dependOnClassesThat().resideInAPackage("org.springframework..");
+
     @ArchTest
     static final ArchRule webDoesNotAccessPersistence = noClasses()
             .that().resideInAPackage("..web..")

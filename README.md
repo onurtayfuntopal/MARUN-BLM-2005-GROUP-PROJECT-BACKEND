@@ -157,6 +157,7 @@ stateDiagram-v2
 ```text
 MARUN-BLM-2005-GROUP-PROJECT/
 ├── docker/minio/            # Kaynak koddan derlenen MinIO imajı
+├── docker/postgres/         # Sürümü sabitlenmiş PostgreSQL imajı
 ├── docs/                    # Mimari ve faz dokümanları
 ├── frontend/                # Next.js arayüzü (Faz 7'de eklenecek)
 ├── src/main/java/com/marun/hotel/
@@ -180,7 +181,7 @@ MARUN-BLM-2005-GROUP-PROJECT/
 
 ### Gereksinimler
 
-- JDK 17 veya üzeri
+- JDK 25
 - Docker Desktop (çalışır durumda)
 - Arayüz geliştirmek için Node.js 24 veya üzeri (Faz 7'den itibaren)
 

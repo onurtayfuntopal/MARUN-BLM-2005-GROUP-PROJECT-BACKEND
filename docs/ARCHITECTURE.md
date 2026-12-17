@@ -58,7 +58,7 @@ Kurallar:
 
 **Teknolojiler:**
 
-- **Backend:** Java 17+, Maven, Spring Boot, Spring Security, Spring Data JPA, Flyway, OpenAPI/Swagger, Testcontainers
+- **Backend:** Java 25, Maven, Spring Boot, Spring Security, Spring Data JPA, Flyway, OpenAPI/Swagger, Testcontainers
 - **Arayüz:** Next.js (App Router), TypeScript, Tailwind CSS, Zod, Playwright; ayrıntılar [Faz 7](phases/07-ui.md)
 - **Altyapı:** PostgreSQL, MinIO, Docker Compose
 
