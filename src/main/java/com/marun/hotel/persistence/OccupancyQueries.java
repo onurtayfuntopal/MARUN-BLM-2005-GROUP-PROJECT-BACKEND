@@ -32,6 +32,7 @@ public class OccupancyQueries {
                    (SELECT count(DISTINCT res.room_id)
                     FROM reservation res
                     WHERE res.room_id IN (SELECT id FROM rooms)
+                      AND res.id <> :exclude
                       AND res.check_in_date <= n.night AND res.check_out_date > n.night
                       AND (res.status IN ('CONFIRMED', 'CHECKED_IN')
                            OR (res.status = 'PENDING' AND res.hold_expires_at > :now)
@@ -43,6 +44,8 @@ public class OccupancyQueries {
             ORDER BY n.night
             """;
 
+    private static final UUID NO_RESERVATION = new UUID(0, 0);
+
     private final JdbcClient jdbc;
 
     public OccupancyQueries(JdbcClient jdbc) {
@@ -50,19 +53,25 @@ public class OccupancyQueries {
     }
 
     public List<NightlyOccupancy> forHotel(UUID hotelId, StayPeriod period, Instant now) {
-        return run("h.id = :scopeId", hotelId, period, now);
+        return run("h.id = :scopeId", hotelId, period, now, NO_RESERVATION);
+    }
+
+    /** Fiyat hesabı için: yapılmakta veya değiştirilmekte olan rezervasyon doluluğa katılmaz. */
+    public List<NightlyOccupancy> forHotelExcluding(UUID hotelId, StayPeriod period, Instant now, UUID reservationId) {
+        return run("h.id = :scopeId", hotelId, period, now, reservationId);
     }
 
     public List<NightlyOccupancy> forChain(UUID chainId, StayPeriod period, Instant now) {
-        return run("h.chain_id = :scopeId", chainId, period, now);
+        return run("h.chain_id = :scopeId", chainId, period, now, NO_RESERVATION);
     }
 
-    private List<NightlyOccupancy> run(String scope, UUID scopeId, StayPeriod period, Instant now) {
+    private List<NightlyOccupancy> run(String scope, UUID scopeId, StayPeriod period, Instant now, UUID exclude) {
         return jdbc.sql(QUERY.formatted(scope))
                 .param("scopeId", scopeId)
                 .param("from", period.checkIn())
                 .param("to", period.checkOut())
                 .param("now", Timestamp.from(now))
+                .param("exclude", exclude == null ? NO_RESERVATION : exclude)
                 .query((rs, row) -> new NightlyOccupancy(rs.getObject("night", java.time.LocalDate.class),
                         rs.getLong("occupied"), rs.getLong("sellable")))
                 .list();

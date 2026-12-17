@@ -70,6 +70,7 @@ Gizli değerler repoya girmez. `.env.example` commit edilir, `.env` `.gitignore`
 | `MEDIA_PUBLIC_BASE_URL` | Görsellerin tarayıcıdan erişilen adresi (varsayılan `http://localhost:9000`) |
 | `JWT_SECRET` | Access token imza anahtarı, en az 32 karakter; varsayılanı yok, verilmezse uygulama açılmaz |
 | `SUPER_ADMIN_EMAIL`, `SUPER_ADMIN_PASSWORD` | İsteğe bağlı; sistemde hiç süper admin yoksa açılışta bu hesap oluşturulur |
+| `app.jobs.enabled` | Zamanlanmış işler (ödeme süresi dolan rezervasyonları her dakika iptal eden iş); varsayılan `true`, testlerde `false` |
 
 Varsayılan ayarlar canlı ortam için güvenlidir. Swagger, ayrıntılı sağlık bilgisi ve ileride örnek veri yalnızca `dev` profilinde açılır. Testler varsayılan ayarlarla ve Testcontainers ile çalışır.
 

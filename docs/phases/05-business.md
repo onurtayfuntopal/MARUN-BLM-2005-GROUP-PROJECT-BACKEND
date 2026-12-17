@@ -152,10 +152,20 @@ Dakikada bir çalışır, süresi dolan `PENDING` kayıtları `CANCELLED` yapar 
 
 ## Bitti Sayılması İçin
 
-- [ ] Örnek fiyat hesabı 3.933,00 TL sonucunu veriyor
-- [ ] Eşiklerin sınırları (%80, 30 gün, 7 gece, 3 konaklama, 48 saat) test ediliyor
-- [ ] Son boş odaya aynı anda gelen 20 istekten yalnızca biri başarılı oluyor
-- [ ] Aynı anahtarla gelen iki ödeme isteği tek tahsilat oluşturuyor
-- [ ] Süresi dolan rezervasyon ödenemiyor ve odası yeniden satılabiliyor
-- [ ] Arama → rezervasyon → ödeme → check-in → check-out akışı testten geçiyor
-- [ ] Her servis metodu kapsam dışı kullanıcıyı reddediyor
+- [x] Örnek fiyat hesabı 3.933,00 TL sonucunu veriyor
+- [x] Eşiklerin sınırları (%80, 30 gün, 7 gece, 3 konaklama, 48 saat) test ediliyor
+- [x] Son boş odaya aynı anda gelen 20 istekten yalnızca biri başarılı oluyor
+- [x] Aynı anahtarla gelen iki ödeme isteği tek tahsilat oluşturuyor
+- [x] Süresi dolan rezervasyon ödenemiyor ve odası yeniden satılabiliyor
+- [x] Arama → rezervasyon → ödeme → check-in → check-out akışı testten geçiyor
+- [x] Her servis metodu kapsam dışı kullanıcıyı reddediyor
+
+## Uygulama Notları
+
+- Fiyat kuralları domain'de Strategy olarak durur: `PricingRule` → `NightlyPricingRule` (`SeasonRule`, `OccupancyRule`) ve `StayPricingRule` (`EarlyBookingRule`, `LongStayRule`, `LoyaltyRule`). `PricingRuleSet.from(...)` kayıtlı tanımlardan kural kümesini kurar (otel kuralı aynı türdeki zincir kurallarının yerini alır; aynı türün eşikleri tek kuralda toplanır, karşılanan en yüksek eşik geçerlidir). Hesabı `PriceCalculator` yapar; Spring'e bağlı değildir.
+- Gün ve saat hesapları Türkiye saatiyle yapılır (`BusinessTime`, `Europe/Istanbul`); veritabanında zaman UTC'dir. 48 saat sınırı otelin giriş saatine göre ölçülür; tam 48 saat kala iptal ücretsizdir.
+- Rezervasyon oluşturma her denemeyi yeni bir transaction'da yapar (`TransactionTemplate`, `REQUIRES_NEW`). Çifte rezervasyonu veritabanı kısıtı engeller; boş odalar arasından rastgele seçilir ki aynı anda gelen istekler aynı odaya yığılmasın.
+- Süresi dolmuş ama henüz iptal edilmemiş rezervasyonlar çifte rezervasyon kısıtına hâlâ takılır. Bu yüzden oluşturma ve değişiklikten önce aynı oda tipinde kesişen süresi dolmuş kayıtlar kilitlenip iptal edilir; zamanlanmış işi beklemek gerekmez.
+- Ödeme `noRollbackFor = DomainException` ile çalışır: reddedilen ödeme kaydı ve süre dolumundaki iptal, hata dönse de kalıcıdır. Onaylı rezervasyonda değişiklik farkı reddedilirse değişiklik bütünüyle geri alınır.
+- Zamanlanmış iş (`ReservationExpiryJob`) her dakika çalışır; `app.jobs.enabled=false` ile kapanır. Testlerde kapalıdır, testler süre dolumunu elle çağırır ve `TestClock` ile saati ileri alır.
+- Servisler entity değil `Views` altındaki sonuç kayıtlarını döner; raporlar da persistence tiplerini dışarı vermez.

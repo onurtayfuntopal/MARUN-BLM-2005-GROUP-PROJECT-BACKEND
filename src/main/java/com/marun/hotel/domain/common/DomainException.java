@@ -15,6 +15,9 @@ public class DomainException extends RuntimeException {
     public static final String TOO_MANY_ATTEMPTS = "TOO_MANY_ATTEMPTS";
     public static final String EMAIL_TAKEN = "EMAIL_TAKEN";
     public static final String LAST_SUPER_ADMIN = "LAST_SUPER_ADMIN";
+    public static final String NO_ROOM_AVAILABLE = "NO_ROOM_AVAILABLE";
+    public static final String PRICE_CHANGED = "PRICE_CHANGED";
+    public static final String PAYMENT_DECLINED = "PAYMENT_DECLINED";
 
     private final String code;
 
