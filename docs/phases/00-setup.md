@@ -71,6 +71,7 @@ Gizli değerler repoya girmez. `.env.example` commit edilir, `.env` `.gitignore`
 | `JWT_SECRET` | Access token imza anahtarı, en az 32 karakter; varsayılanı yok, verilmezse uygulama açılmaz |
 | `SUPER_ADMIN_EMAIL`, `SUPER_ADMIN_PASSWORD` | İsteğe bağlı; sistemde hiç süper admin yoksa açılışta bu hesap oluşturulur |
 | `app.jobs.enabled` | Zamanlanmış işler (ödeme süresi dolan rezervasyonları her dakika iptal eden iş); varsayılan `true`, testlerde `false` |
+| `TRUSTED_PROXIES` | `X-Forwarded-For` başlığına güvenilen adresler (Next.js sunucusu), IP veya CIDR, virgülle; varsayılan `127.0.0.1,::1` |
 
 Varsayılan ayarlar canlı ortam için güvenlidir. Swagger, ayrıntılı sağlık bilgisi ve ileride örnek veri yalnızca `dev` profilinde açılır. Testler varsayılan ayarlarla ve Testcontainers ile çalışır.
 

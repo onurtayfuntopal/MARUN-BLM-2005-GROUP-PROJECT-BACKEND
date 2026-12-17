@@ -76,7 +76,7 @@ class ServiceScopeTests extends BusinessTestBase {
         calls.put("reservation.getByCode", u -> reservationService.getByCode(u, reservation.code()));
         calls.put("reservation.guestHistory", u -> reservationService.guestHistory(u, guest.id(), Pageable.unpaged()));
         calls.put("reservation.forHotel", u -> reservationService.forHotel(u, hotel.id(), MARCH_10,
-                MARCH_10.plusDays(1)));
+                MARCH_10.plusDays(1), Pageable.unpaged()));
         calls.put("reservation.change", u -> reservationService.change(u, reservationId, new StayChange(null,
                 MARCH_10, MARCH_10.plusDays(1), 1, null, null, null)));
         calls.put("reservation.changeRoom", u -> reservationService.changeRoom(u, reservationId, roomId));

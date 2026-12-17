@@ -90,9 +90,22 @@ Beklenmeyen hatalarda ayrıntı istemciye gönderilmez, yalnızca loglanır.
 
 ## Bitti Sayılması İçin
 
-- [ ] Tüm endpoint'ler Swagger'da örnekleriyle görünüyor
-- [ ] OpenAPI dokümanı `/v3/api-docs` adresinden alınabiliyor ve tip üretimi hatasız
-- [ ] Müşteri akışı uçtan uca HTTP testinden geçiyor
-- [ ] Token'sız istek, açık adresler dışında `401` alıyor
-- [ ] Kapsam dışı kayıt `404` dönüyor
-- [ ] Hiçbir yanıtta şifre hash'i veya entity iç alanı yok
+- [x] Tüm endpoint'ler Swagger'da örnekleriyle görünüyor
+- [x] OpenAPI dokümanı `/v3/api-docs` adresinden alınabiliyor ve tip üretimi hatasız
+- [x] Müşteri akışı uçtan uca HTTP testinden geçiyor
+- [x] Token'sız istek, açık adresler dışında `401` alıyor
+- [x] Kapsam dışı kayıt `404` dönüyor
+- [x] Hiçbir yanıtta şifre hash'i veya entity iç alanı yok
+
+## Uygulama Notları
+
+- Controller'lar `web` paketinde: `AuthController` (kimlik ve `/me`), `CatalogController` (arama), `ReservationController`, `AdminHotelController` (zincir, otel, oda, görsel), `AdminOperationsController` (fiyat kuralı, misafir, personel, rapor). İş kuralı yok; yetki ve kapsam kontrolü servislerde.
+- Kimlik: JWT'nin `sub` alanı kullanıcı kimliği. `JwtCurrentUserConverter` her istekte kullanıcıyı ve rollerini veritabanından yükler; devre dışı hesabın token'ı hemen `401` alır.
+- Hatalar `ApiExceptionHandler` ve `ProblemResponses` ile `application/problem+json`; her yanıtta `code` alanı var. Alan hatalarında `errors: [{field, message}]` döner; `5xx` ayrıntısı gizlenir.
+- Tutarlar JSON'da ve OpenAPI'de ondalık metin (`"2000.00"`); ayar `ApiDocsConfig` içinde.
+- Sayfalı listeler `{content, page, size, totalElements, totalPages}` döner; sayfa boyutu en fazla 100 (`spring.data.web.pageable.max-page-size`).
+- `X-Forwarded-For` yalnızca `TRUSTED_PROXIES` adreslerinden gelen isteklerde okunur (IP veya CIDR, virgülle; varsayılan `127.0.0.1,::1`). Faz 7'de Next.js servisinin adresi verilir.
+- Kısmi güncellemelerde (`PATCH`) verilmeyen alan değişmez. Oda durumu `POST /admin/rooms/{id}/status` ile `ACTIVE` veya `OUT_OF_SERVICE` yapılır.
+- Ek uçlar: `GET /reservations/by-code/{code}`, `GET /reservations/{id}/payments`, `GET /admin/amenities`, `GET /admin/guests/{id}/reservations`.
+- Testler: `CustomerFlowApiTests` (arama → rezervasyon → ödeme → giriş → çıkış, gerçek HTTP), `ApiSecurityTests` (OpenAPI'deki her işlemin token'sız `401` alması, kapsam dışı `404`, geçici şifre, hata biçimi, giriş sınırı, OpenAPI şemalarında entity ve hash olmaması).
+- OpenAPI'den `openapi-typescript` 7 ile tip üretimi denendi, hatasız. Yanıt alanları üretilen tiplerde isteğe bağlı (`?`) görünür.

@@ -38,10 +38,9 @@ public interface ReservationRepository extends JpaRepository<Reservation, UUID> 
     @Query("""
             SELECT r FROM Reservation r
             WHERE r.hotel.id = :hotelId AND r.stay.checkIn < :to AND r.stay.checkOut > :from
-            ORDER BY r.stay.checkIn, r.code
             """)
-    List<Reservation> findForHotel(@Param("hotelId") UUID hotelId, @Param("from") LocalDate from,
-                                   @Param("to") LocalDate to);
+    Page<Reservation> findForHotel(@Param("hotelId") UUID hotelId, @Param("from") LocalDate from,
+                                   @Param("to") LocalDate to, Pageable pageable);
 
     /** Günlük liste: o gün girişi olanlar. ("CheckIn" türetilmiş sorguda "In" operatörü sanılır, sorgu açık yazıldı.) */
     @Query("""

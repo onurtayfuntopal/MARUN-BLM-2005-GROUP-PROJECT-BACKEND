@@ -23,6 +23,15 @@ public interface HotelRepository extends JpaRepository<Hotel, UUID> {
 
     List<Hotel> findByChainIdOrderByName(UUID chainId);
 
+    /** Yönetim listesi: süper admin hepsini, diğerleri verilen zincir ve otelleri görür. Pasifler dahil. */
+    @Query("""
+            SELECT h FROM Hotel h JOIN FETCH h.chain c
+            WHERE :all = true OR c.id IN :chainIds OR h.id IN :hotelIds
+            ORDER BY c.name, h.name
+            """)
+    List<Hotel> findVisible(@Param("all") boolean all, @Param("chainIds") java.util.Collection<UUID> chainIds,
+                            @Param("hotelIds") java.util.Collection<UUID> hotelIds);
+
     /**
      * Oteli satır kilidiyle okur. Aynı otel için eş zamanlı işlemleri sıraya sokar
      * (örneğin iki yükleme birlikte görsel sınırını aşmasın).

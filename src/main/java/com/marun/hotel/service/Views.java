@@ -64,6 +64,7 @@ public final class Views {
                                   String roomTypeName, UUID roomId, String roomNumber, UUID guestId, String guestName,
                                   LocalDate checkIn, LocalDate checkOut, int guestCount, ReservationStatus status,
                                   BigDecimal subtotal, BigDecimal total, BigDecimal paid, Instant holdExpiresAt,
+                                  Instant actualCheckInAt, Instant actualCheckOutAt,
                                   List<ReservationNight> nights, List<ReservationAdjustment> adjustments,
                                   List<HistoryEntry> history) {
     }
@@ -127,6 +128,7 @@ public final class Views {
                 r.getRoomType().getId(), r.getRoomType().getName(), r.getRoom().getId(), r.getRoom().getRoomNumber(),
                 r.getGuest().getId(), r.getGuest().getFullName(), r.getStay().checkIn(), r.getStay().checkOut(),
                 r.getGuestCount(), r.getStatus(), r.getSubtotal(), r.getTotalPrice(), paid, r.getHoldExpiresAt(),
+                r.getActualCheckInAt(), r.getActualCheckOutAt(),
                 List.copyOf(r.getNights()), List.copyOf(r.getAdjustments()), history);
     }
 
