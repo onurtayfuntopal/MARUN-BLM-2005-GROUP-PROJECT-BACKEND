@@ -9,6 +9,10 @@ import com.marun.hotel.domain.media.MediaFile;
 import com.marun.hotel.persistence.HotelRepository;
 import com.marun.hotel.persistence.MediaFileRepository;
 import com.marun.hotel.persistence.RoomTypeRepository;
+import com.marun.hotel.security.AccessPolicy;
+import com.marun.hotel.security.CurrentUser;
+import com.marun.hotel.security.Permission;
+import com.marun.hotel.security.Target;
 import jakarta.persistence.EntityManager;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -35,7 +39,9 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
  * </ul>
  *
  * <p>Aynı otelin görsel işlemleri otel satırı kilitlenerek sıraya sokulur; böylece eş zamanlı yüklemeler
- * sınırı aşamaz ve kapak seçimi çakışmaz. Yetki kontrolü Faz 4'te eklenecek.
+ * sınırı aşamaz ve kapak seçimi çakışmaz.
+ *
+ * <p>Görselleri listelemek herkese açıktır. Değiştirmek için otelde {@link Permission#HOTEL_EDIT} yetkisi gerekir.
  */
 @Service
 @Transactional
@@ -48,9 +54,11 @@ public class MediaService {
     private final MediaFileRepository mediaFiles;
     private final FileStorage storage;
     private final EntityManager em;
+    private final AccessPolicy policy;
 
     public MediaService(HotelRepository hotels, RoomTypeRepository roomTypes, MediaFileRepository mediaFiles,
-                        FileStorage storage, EntityManager em) {
+                        FileStorage storage, EntityManager em, AccessPolicy policy) {
+        this.policy = policy;
         this.hotels = hotels;
         this.roomTypes = roomTypes;
         this.mediaFiles = mediaFiles;
@@ -73,16 +81,16 @@ public class MediaService {
     // --- Yükleme ---
 
     /** Dosyanın boyutu ve türü içeriğinden belirlenir; dosya adı ve istemcinin bildirdiği tür kullanılmaz. */
-    public MediaImage uploadHotelImage(UUID hotelId, InputStream content) {
-        Hotel hotel = lockHotel(hotelId);
+    public MediaImage uploadHotelImage(CurrentUser actor, UUID hotelId, InputStream content) {
+        Hotel hotel = lockHotel(actor, hotelId);
         List<MediaFile> existing = mediaFiles.findByHotelIdAndRoomTypeIsNullOrderBySortOrderAscCreatedAtAsc(hotelId);
         return upload(existing, "hotels/" + hotel.getId(), content,
                 (key, type, size) -> MediaFile.forHotel(hotel, key, type, size));
     }
 
-    public MediaImage uploadRoomTypeImage(UUID roomTypeId, InputStream content) {
+    public MediaImage uploadRoomTypeImage(CurrentUser actor, UUID roomTypeId, InputStream content) {
         RoomType roomType = roomTypes.findById(roomTypeId).orElseThrow(() -> DomainException.notFound("Oda tipi"));
-        lockHotel(roomType.getHotel().getId());
+        lockHotel(actor, roomType.getHotel().getId());
         List<MediaFile> existing = mediaFiles.findByRoomTypeIdOrderBySortOrderAscCreatedAtAsc(roomTypeId);
         return upload(existing, "hotels/" + roomType.getHotel().getId() + "/room-types/" + roomType.getId(), content,
                 (key, type, size) -> MediaFile.forRoomType(roomType, key, type, size));
@@ -132,8 +140,8 @@ public class MediaService {
     // --- Silme, sıralama, kapak ---
 
     /** Kapak silinirse sıradaki ilk görsel kapak olur. Kalan görsellerin sırası 0'dan yeniden numaralanır. */
-    public void delete(UUID mediaId) {
-        MediaFile file = lockedMedia(mediaId);
+    public void delete(CurrentUser actor, UUID mediaId) {
+        MediaFile file = lockedMedia(actor, mediaId);
         String key = file.getObjectKey();
         boolean wasCover = file.isCover();
 
@@ -148,8 +156,8 @@ public class MediaService {
     }
 
     /** Verilen liste, sahibin bütün görsellerini tam olarak bir kez içermelidir. */
-    public List<MediaImage> reorder(UUID anyMediaOfOwner, List<UUID> orderedIds) {
-        MediaFile reference = lockedMedia(anyMediaOfOwner);
+    public List<MediaImage> reorder(CurrentUser actor, UUID anyMediaOfOwner, List<UUID> orderedIds) {
+        MediaFile reference = lockedMedia(actor, anyMediaOfOwner);
         List<MediaFile> siblings = mediaFiles.findSiblings(reference);
         List<UUID> current = siblings.stream().map(MediaFile::getId).toList();
         if (orderedIds == null || orderedIds.size() != current.size()
@@ -161,8 +169,8 @@ public class MediaService {
         return view(siblings);
     }
 
-    public MediaImage setCover(UUID mediaId) {
-        MediaFile file = lockedMedia(mediaId);
+    public MediaImage setCover(CurrentUser actor, UUID mediaId) {
+        MediaFile file = lockedMedia(actor, mediaId);
         if (!file.isCover()) {
             mediaFiles.findSiblings(file).stream().filter(MediaFile::isCover).forEach(MediaFile::unmarkAsCover);
             // Tek kapak indeksi: eski kapak kaldırılmadan yenisi yazılamaz.
@@ -174,13 +182,16 @@ public class MediaService {
 
     // --- Yardımcılar ---
 
-    private Hotel lockHotel(UUID hotelId) {
+    /** Yetkiyi kontrol eder, sonra oteli kilitler. Yetkisiz kullanıcı kilit beklemez. */
+    private Hotel lockHotel(CurrentUser actor, UUID hotelId) {
+        Hotel hotel = hotels.findById(hotelId).orElseThrow(() -> DomainException.notFound("Otel"));
+        policy.require(actor, Permission.HOTEL_EDIT, Target.hotel(hotel.getChain().getId(), hotel.getId()));
         return hotels.findByIdForUpdate(hotelId).orElseThrow(() -> DomainException.notFound("Otel"));
     }
 
-    private MediaFile lockedMedia(UUID mediaId) {
+    private MediaFile lockedMedia(CurrentUser actor, UUID mediaId) {
         MediaFile file = mediaFiles.findById(mediaId).orElseThrow(() -> DomainException.notFound("Görsel"));
-        lockHotel(file.getHotel().getId());
+        lockHotel(actor, file.getHotel().getId());
         em.refresh(file);
         return file;
     }

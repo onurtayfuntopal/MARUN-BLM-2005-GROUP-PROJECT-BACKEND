@@ -79,3 +79,31 @@ CROSS JOIN (VALUES
 WHERE c.name IN ('Lale Otelleri', 'Martı Resort')
   AND NOT EXISTS (SELECT 1 FROM pricing_rule x
                   WHERE x.chain_id = c.id AND x.hotel_id IS NULL AND x.type = p.type);
+
+-- Her rolden birer hesap. Şifre hepsinde: Hotel.2026 (yalnızca dev ortamı için).
+INSERT INTO user_account (email, password_hash, full_name)
+SELECT v.email, '$2a$10$rNfe7sh45KoGdyFtvuKjluG9Iw8tFXKVHUtepZvjljs/0Ghm7b1cy', v.full_name
+FROM (VALUES
+        ('admin@marun.test', 'Süper Admin'),
+        ('lale.admin@marun.test', 'Lale Zincir Yöneticisi'),
+        ('marti.admin@marun.test', 'Martı Zincir Yöneticisi'),
+        ('taksim.mudur@marun.test', 'Taksim Otel Müdürü'),
+        ('taksim.resepsiyon@marun.test', 'Taksim Resepsiyon'),
+        ('musteri@marun.test', 'Örnek Müşteri')
+     ) AS v(email, full_name)
+WHERE NOT EXISTS (SELECT 1 FROM user_account u WHERE lower(u.email) = v.email);
+
+INSERT INTO role_assignment (user_id, role, chain_id, hotel_id)
+SELECT u.id, v.role, c.id, h.id
+FROM (VALUES
+        ('admin@marun.test', 'SUPER_ADMIN', NULL, NULL),
+        ('lale.admin@marun.test', 'CHAIN_ADMIN', 'Lale Otelleri', NULL),
+        ('marti.admin@marun.test', 'CHAIN_ADMIN', 'Martı Resort', NULL),
+        ('taksim.mudur@marun.test', 'HOTEL_MANAGER', NULL, 'Lale Taksim'),
+        ('taksim.resepsiyon@marun.test', 'RECEPTIONIST', NULL, 'Lale Taksim'),
+        ('musteri@marun.test', 'CUSTOMER', NULL, NULL)
+     ) AS v(email, role, chain_name, hotel_name)
+JOIN user_account u ON lower(u.email) = v.email
+LEFT JOIN hotel_chain c ON c.name = v.chain_name
+LEFT JOIN hotel h ON h.name = v.hotel_name
+ON CONFLICT DO NOTHING;

@@ -34,6 +34,12 @@ class ArchitectureTests {
             .that().resideInAPackage("com.marun.hotel.service..")
             .should().dependOnClassesThat().resideInAPackage("com.marun.hotel.storage..");
 
+    /** Yetki kontrolü servisleri çağırmaz; servisler yetki kontrolünü çağırır. */
+    @ArchTest
+    static final ArchRule securityDoesNotDependOnServiceOrWeb = noClasses()
+            .that().resideInAPackage("com.marun.hotel.security..")
+            .should().dependOnClassesThat().resideInAnyPackage("com.marun.hotel.service..", "com.marun.hotel.web..");
+
     @ArchTest
     static final ArchRule onlyStorageUsesMinio = noClasses()
             .that().resideOutsideOfPackage("com.marun.hotel.storage..")
