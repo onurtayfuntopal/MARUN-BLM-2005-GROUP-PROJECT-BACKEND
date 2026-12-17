@@ -1,5 +1,6 @@
 package com.marun.hotel.service;
 
+import com.marun.hotel.security.Visibility;
 import com.marun.hotel.domain.common.DomainException;
 import com.marun.hotel.domain.hotel.HotelChain;
 import com.marun.hotel.persistence.HotelChainRepository;
@@ -60,6 +61,18 @@ public class ChainService {
             chain.deactivate();
         }
         return Views.chain(chain);
+    }
+
+    /** Yönetim listesi: süper admin bütün zincirleri, zincir yöneticisi kendi zincirlerini görür. Pasifler dahil. */
+    @Transactional(readOnly = true)
+    public List<ChainView> listManaged(CurrentUser actor) {
+        Visibility visible = policy.visibility(actor, Permission.CHAIN_EDIT);
+        if (visible.isEmpty()) {
+            throw new DomainException(DomainException.FORBIDDEN, "Bu işlem için yetkiniz yok");
+        }
+        List<HotelChain> list = visible.all() ? chains.findAllByOrderByName()
+                : chains.findByIdInOrderByName(visible.chainIds());
+        return list.stream().map(Views::chain).toList();
     }
 
     /** Herkese açık: aktif zincirler. */

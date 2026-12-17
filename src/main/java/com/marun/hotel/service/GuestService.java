@@ -69,6 +69,14 @@ public class GuestService {
         return Views.guest(guest);
     }
 
+    /** Personel hesabın e-postasını müşteriden öğrenir; kimliği bilmesi gerekmez. */
+    public GuestView linkAccountByEmail(CurrentUser actor, UUID guestId, String email) {
+        authorized(actor, guestId);
+        UserAccount user = users.findByEmail(email == null ? "" : email.strip())
+                .orElseThrow(() -> DomainException.notFound("Kullanıcı"));
+        return linkAccount(actor, guestId, user.getId());
+    }
+
     /** Müşterinin zincirdeki misafir kaydı; yoksa hesabından oluşturulur. */
     Guest forAccount(HotelChain chain, UserAccount user, String phone) {
         return guests.findByChainIdAndUserId(chain.getId(), user.getId()).orElseGet(() -> {

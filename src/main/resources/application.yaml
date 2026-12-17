@@ -13,6 +13,11 @@ spring:
       # Görsel sınırı 5 MB; istek gövdesi biraz daha büyük olabilir. Asıl kontrol MediaService'te.
       max-file-size: 5MB
       max-request-size: 6MB
+  data:
+    web:
+      pageable:
+        # Listelerde sayfa boyutu en fazla 100.
+        max-page-size: 100
   jpa:
     open-in-view: false
     hibernate:
@@ -34,6 +39,11 @@ app:
     # Sistemde hiç süper admin yoksa açılışta bu hesap oluşturulur. Süper admin varsa yok sayılır.
     super-admin-email: ${SUPER_ADMIN_EMAIL:}
     super-admin-password: ${SUPER_ADMIN_PASSWORD:}
+
+  web:
+    # X-Forwarded-For başlığına yalnızca bu adreslerden (Next.js sunucusu) gelen isteklerde güvenilir.
+    # IP veya CIDR, virgülle ayrılır. Docker ağında Next.js'in adresi verilir.
+    trusted-proxies: ${TRUSTED_PROXIES:127.0.0.1,::1}
 
 springdoc:
   api-docs:

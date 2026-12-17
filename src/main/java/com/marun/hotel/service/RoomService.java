@@ -88,12 +88,38 @@ public class RoomService {
                 .map(Views::roomType).toList();
     }
 
+    /** Personel: pasifler dahil otelin bütün oda tipleri. */
+    @Transactional(readOnly = true)
+    public List<RoomTypeView> roomTypesForStaff(CurrentUser actor, UUID hotelId) {
+        Hotel hotel = load.hotel(hotelId);
+        policy.require(actor, Permission.HOTEL_EDIT, Loader.target(hotel));
+        return roomTypes.findByHotelIdOrderByBasePrice(hotelId).stream().map(Views::roomType).toList();
+    }
+
+    /** Personel: pasif olsa da bir oda tipi. */
+    @Transactional(readOnly = true)
+    public RoomTypeView roomTypeForStaff(CurrentUser actor, UUID roomTypeId) {
+        RoomType type = load.roomType(roomTypeId);
+        policy.require(actor, Permission.HOTEL_EDIT, Loader.target(type.getHotel()));
+        return Views.roomType(type);
+    }
+
     @Transactional(readOnly = true)
     public List<String> amenityNames() {
         return amenities.findAllByOrderByName().stream().map(Amenity::getName).toList();
     }
 
     // --- Odalar ---
+
+    /** Oda tipi verilen otele ait olmalı. */
+    public RoomView createRoom(CurrentUser actor, UUID hotelId, UUID roomTypeId, String roomNumber, int floor) {
+        RoomType type = load.roomType(roomTypeId);
+        policy.require(actor, Permission.HOTEL_EDIT, Loader.target(type.getHotel()));
+        if (!type.getHotel().getId().equals(hotelId)) {
+            throw DomainException.notFound("Oda tipi");
+        }
+        return createRoom(actor, roomTypeId, roomNumber, floor);
+    }
 
     public RoomView createRoom(CurrentUser actor, UUID roomTypeId, String roomNumber, int floor) {
         RoomType type = load.roomType(roomTypeId);

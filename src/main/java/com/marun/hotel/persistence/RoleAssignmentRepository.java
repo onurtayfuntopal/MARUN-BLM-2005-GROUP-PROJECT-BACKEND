@@ -35,6 +35,24 @@ public interface RoleAssignmentRepository extends JpaRepository<RoleAssignment, 
 
     long countByRole(Role role);
 
+    /**
+     * Yönetim listesi: kapsamdaki personel atamaları. Zincir yöneticisi zincirdeki zincir ve otel rollerini, otel
+     * müdürü otelindeki rolleri görür. Müşteri rolleri listelenmez.
+     */
+    @Query("""
+            SELECT ra FROM RoleAssignment ra
+            JOIN FETCH ra.user u
+            LEFT JOIN FETCH ra.chain c
+            LEFT JOIN FETCH ra.hotel h
+            LEFT JOIN FETCH h.chain hc
+            WHERE ra.role <> com.marun.hotel.domain.identity.Role.CUSTOMER
+              AND (:all = true OR c.id IN :chainIds OR hc.id IN :chainIds OR h.id IN :hotelIds)
+            ORDER BY u.email
+            """)
+    List<RoleAssignment> findStaffInScope(@Param("all") boolean all,
+                                          @Param("chainIds") java.util.Collection<UUID> chainIds,
+                                          @Param("hotelIds") java.util.Collection<UUID> hotelIds);
+
     /** Aktif hesaba sahip süper admin sayısı; son süper admini korumak için. */
     @Query("""
             SELECT count(DISTINCT ra.user.id) FROM RoleAssignment ra

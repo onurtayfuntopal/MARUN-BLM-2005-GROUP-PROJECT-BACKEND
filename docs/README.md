@@ -26,7 +26,7 @@ flowchart LR
     F6 --> F7["7 Next.js"]
 ```
 
-**Durum:** Faz 0–5 tamamlandı; sırada Faz 6 (REST API) var.
+**Durum:** Faz 0–6 tamamlandı; sırada Faz 7 (Next.js arayüzü) var.
 
 Faz 3 ve 4 paralel yürüyebilir. Faz 7, Faz 6'nın kimlik ve arama endpoint'leri hazır olunca başlayıp onunla birlikte ilerleyebilir. Faz 5'teki fiyatlandırma motoru da Faz 2 biter bitmez başlayabilir.
 

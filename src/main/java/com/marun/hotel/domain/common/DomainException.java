@@ -18,6 +18,8 @@ public class DomainException extends RuntimeException {
     public static final String NO_ROOM_AVAILABLE = "NO_ROOM_AVAILABLE";
     public static final String PRICE_CHANGED = "PRICE_CHANGED";
     public static final String PAYMENT_DECLINED = "PAYMENT_DECLINED";
+    /** Geçici şifreli hesap şifresini değiştirmeden başka işlem yapamaz. */
+    public static final String PASSWORD_CHANGE_REQUIRED = "PASSWORD_CHANGE_REQUIRED";
 
     private final String code;
 

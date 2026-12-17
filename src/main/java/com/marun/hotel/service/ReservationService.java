@@ -1,5 +1,7 @@
 package com.marun.hotel.service;
 
+import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.PageRequest;
 import com.marun.hotel.domain.common.BusinessTime;
 import com.marun.hotel.domain.common.Checks;
 import com.marun.hotel.domain.common.DomainException;
@@ -197,14 +199,17 @@ public class ReservationService {
         return reservations.findByGuestIdOrderByStayCheckInDesc(guestId, page).map(this::view);
     }
 
-    /** Otelin tarih aralığıyla kesişen rezervasyonları; resepsiyon. */
+    /** Otelin tarih aralığıyla kesişen rezervasyonları; resepsiyon. Sıralama verilmezse giriş tarihine göre. */
     @Transactional(readOnly = true)
-    public List<ReservationView> forHotel(CurrentUser actor, UUID hotelId, LocalDate from, LocalDate to) {
+    public Page<ReservationView> forHotel(CurrentUser actor, UUID hotelId, LocalDate from, LocalDate to,
+                                          Pageable page) {
         Hotel hotel = load.hotel(hotelId);
         policy.require(actor, Permission.FRONT_DESK, Loader.target(hotel));
         StayPeriod range = new StayPeriod(from, to);
-        return reservations.findForHotel(hotelId, range.checkIn(), range.checkOut()).stream().map(this::view)
-                .toList();
+        Pageable sorted = page.getSort().isSorted() || page.isUnpaged() ? page
+                : PageRequest.of(page.getPageNumber(), page.getPageSize(),
+                Sort.by("stay.checkIn", "code"));
+        return reservations.findForHotel(hotelId, range.checkIn(), range.checkOut(), sorted).map(this::view);
     }
 
     // --- İptal ---

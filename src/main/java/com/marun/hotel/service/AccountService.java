@@ -38,6 +38,13 @@ public class AccountService {
         this.clock = clock;
     }
 
+    /** Hesap bilgisi ve bütün rolleri. */
+    @Transactional(readOnly = true)
+    public AccountViews.AccountProfile profile(UUID userId) {
+        UserAccount user = activeUser(userId);
+        return AccountViews.profile(user, roles.findWithScopeByUserId(userId));
+    }
+
     /** Herkese açık kayıt. Her zaman yalnızca {@code CUSTOMER} rolü verilir. */
     public UserAccount registerCustomer(String email, String password, String fullName, String phone) {
         String hash = passwords.hash(password);

@@ -1,5 +1,6 @@
 package com.marun.hotel.service;
 
+import com.marun.hotel.security.Visibility;
 import com.marun.hotel.domain.common.DomainException;
 import com.marun.hotel.domain.hotel.Hotel;
 import com.marun.hotel.domain.hotel.HotelChain;
@@ -65,6 +66,30 @@ public class HotelService {
             hotel.deactivate();
         }
         return Views.hotel(hotel);
+    }
+
+    /** Yönetim listesi: kullanıcının düzenleyebildiği oteller, pasifler dahil. */
+    @Transactional(readOnly = true)
+    public List<HotelView> listManaged(CurrentUser actor) {
+        Visibility visible = policy.visibility(actor, Permission.HOTEL_EDIT);
+        if (visible.isEmpty()) {
+            throw new DomainException(DomainException.FORBIDDEN, "Bu işlem için yetkiniz yok");
+        }
+        return hotels.findVisible(visible.all(), nonEmpty(visible.chainIds()), nonEmpty(visible.hotelIds())).stream()
+                .map(Views::hotel).toList();
+    }
+
+    /** Personel: pasif olsa da otelin bilgisi. */
+    @Transactional(readOnly = true)
+    public HotelView getManaged(CurrentUser actor, UUID hotelId) {
+        Hotel hotel = load.hotel(hotelId);
+        policy.require(actor, Permission.HOTEL_EDIT, Loader.target(hotel));
+        return Views.hotel(hotel);
+    }
+
+    /** PostgreSQL boş {@code IN ()} listesini kabul etmez. */
+    static java.util.Set<UUID> nonEmpty(java.util.Set<UUID> ids) {
+        return ids.isEmpty() ? java.util.Set.of(new UUID(0, 0)) : ids;
     }
 
     /** Herkese açık. FR-02: "İzmir", "izmir" ve "IZMIR" aynı sonucu verir. */

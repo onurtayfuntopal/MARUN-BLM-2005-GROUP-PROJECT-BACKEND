@@ -1,5 +1,11 @@
 package com.marun.hotel.service;
 
+import java.util.Map;
+import java.util.List;
+import java.util.LinkedHashMap;
+import java.util.ArrayList;
+import com.marun.hotel.security.Visibility;
+import com.marun.hotel.security.Permission;
 import com.marun.hotel.domain.common.DomainException;
 import com.marun.hotel.domain.identity.Role;
 import com.marun.hotel.domain.identity.RoleAssignment;
@@ -58,6 +64,36 @@ public class RoleAssignmentService {
             throw new DomainException(DomainException.LAST_SUPER_ADMIN, "Son süper adminin rolü geri alınamaz");
         }
         roles.delete(assignment);
+    }
+
+    /** {@link #grant} ile aynı; sonucu dışarıya verilecek biçimde döner. */
+    public AccountViews.RoleGrantView assign(CurrentUser actor, UUID userId, Role role, UUID scopeId) {
+        return AccountViews.role(grant(actor, userId, role, scopeId));
+    }
+
+    /** Rol ataması bu kullanıcıya ait değilse bulunamaz. */
+    public void revoke(CurrentUser actor, UUID userId, UUID assignmentId) {
+        RoleAssignment assignment = roles.findWithScopeById(assignmentId)
+                .filter(a -> a.getUser().getId().equals(userId))
+                .orElseThrow(() -> DomainException.notFound("Rol ataması"));
+        revoke(actor, assignment.getId());
+    }
+
+    /**
+     * Kapsamdaki personel ve rolleri (otel müdürü ve üstü). Kullanıcının yalnızca kapsamdaki rolleri görünür;
+     * müşteri hesapları listelenmez.
+     */
+    @Transactional(readOnly = true)
+    public List<AccountViews.AccountProfile> listStaff(CurrentUser actor) {
+        Visibility visible = policy.visibility(actor, Permission.HOTEL_EDIT);
+        if (visible.isEmpty()) {
+            throw new DomainException(DomainException.FORBIDDEN, "Bu işlem için yetkiniz yok");
+        }
+        Map<UserAccount, List<RoleAssignment>> byUser = new LinkedHashMap<>();
+        roles.findStaffInScope(visible.all(), HotelService.nonEmpty(visible.chainIds()),
+                        HotelService.nonEmpty(visible.hotelIds()))
+                .forEach(a -> byUser.computeIfAbsent(a.getUser(), u -> new ArrayList<>()).add(a));
+        return byUser.entrySet().stream().map(e -> AccountViews.profile(e.getKey(), e.getValue())).toList();
     }
 
     static RoleAssignment create(UserAccount user, Role role, ScopeResolver.Scope scope) {
