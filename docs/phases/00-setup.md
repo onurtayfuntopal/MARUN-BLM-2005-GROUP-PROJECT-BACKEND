@@ -66,8 +66,8 @@ Gizli değerler repoya girmez. `.env.example` commit edilir, `.env` `.gitignore`
 | `DB_URL` | İsteğe bağlı; verilmezse yukarıdakilerden oluşturulur |
 | `MINIO_ACCESS_KEY`, `MINIO_SECRET_KEY`, `MINIO_PORT`, `MINIO_CONSOLE_PORT` | MinIO |
 | `BACKEND_PORT` | Docker'da çalışan backend |
-| `MINIO_ENDPOINT`, `MINIO_BUCKET` | Faz 3'te eklenir |
-| `MEDIA_PUBLIC_BASE_URL` | Faz 3'te eklenir; görsellerin tarayıcıdan erişilen adresi |
+| `MINIO_ENDPOINT`, `MINIO_BUCKET` | Backend'in MinIO adresi (varsayılan `http://localhost:9000`, Docker içinde `http://minio:9000`) ve bucket (varsayılan `hotel-media`) |
+| `MEDIA_PUBLIC_BASE_URL` | Görsellerin tarayıcıdan erişilen adresi (varsayılan `http://localhost:9000`) |
 | `JWT_SECRET` | Faz 4'te eklenir; en az 256 bit imza anahtarı |
 | `SUPER_ADMIN_EMAIL`, `SUPER_ADMIN_PASSWORD` | Faz 4'te eklenir; ilk yönetici hesabı |
 

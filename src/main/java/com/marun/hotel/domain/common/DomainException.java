@@ -6,6 +6,10 @@ public class DomainException extends RuntimeException {
     public static final String VALIDATION_FAILED = "VALIDATION_FAILED";
     public static final String INVALID_STATUS = "INVALID_STATUS";
     public static final String HOLD_EXPIRED = "HOLD_EXPIRED";
+    public static final String NOT_FOUND = "NOT_FOUND";
+    public static final String UNSUPPORTED_FILE = "UNSUPPORTED_FILE";
+    public static final String FILE_TOO_LARGE = "FILE_TOO_LARGE";
+    public static final String MEDIA_LIMIT = "MEDIA_LIMIT";
 
     private final String code;
 
@@ -16,6 +20,10 @@ public class DomainException extends RuntimeException {
 
     public static DomainException invalid(String message) {
         return new DomainException(VALIDATION_FAILED, message);
+    }
+
+    public static DomainException notFound(String what) {
+        return new DomainException(NOT_FOUND, what + " bulunamadı");
     }
 
     public String getCode() {
