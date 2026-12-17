@@ -10,7 +10,7 @@
 | [Faz 4 — Kimlik ve Yetkilendirme](phases/04-security.md) | Hesap, token, rol ve kapsam kontrolü |
 | [Faz 5 — Business](phases/05-business.md) | Servisler, fiyatlandırma, rezervasyon, ödeme |
 | [Faz 6 — REST API](phases/06-api.md) | Endpoint'ler, DTO, hata biçimi, güvenlik filtresi |
-| [Faz 7 — Arayüz](phases/07-ui.md) | Ertelendi: Next.js veya JavaFX |
+| [Faz 7 — Next.js Arayüzü](phases/07-ui.md) | Oturum, rol bazlı ekranlar, sayfalar, API tipleri |
 
 ## Faz Bağımlılıkları
 
@@ -23,12 +23,12 @@ flowchart LR
     F3 --> F5["5 Business"]
     F4 --> F5
     F5 --> F6["6 REST API"]
-    F6 --> F7["7 Arayüz"]
+    F6 --> F7["7 Next.js"]
 ```
 
-**Durum:** Faz 0 tamamlandı, sırada Faz 1 var.
+**Durum:** Faz 0 ve 1 tamamlandı, sırada Faz 2 var.
 
-Faz 3 ve 4 paralel yürüyebilir. Faz 5'teki fiyatlandırma motoru da Faz 2 biter bitmez başlayabilir.
+Faz 3 ve 4 paralel yürüyebilir. Faz 7, Faz 6'nın kimlik ve arama endpoint'leri hazır olunca başlayıp onunla birlikte ilerleyebilir. Faz 5'teki fiyatlandırma motoru da Faz 2 biter bitmez başlayabilir.
 
 ## Çalışma Kuralları
 
@@ -49,9 +49,9 @@ Faz 3 ve 4 paralel yürüyebilir. Faz 5'teki fiyatlandırma motoru da Faz 2 bite
 | FR-08 Dinamik fiyat | 5 | Sorumlu: Mehmet Ali Kayık |
 | FR-09 – FR-11 Arama, rezervasyon, misafir | 5 | Sorumlu: Koray Çiftçi |
 | FR-12 Verilerin saklanması | 1, 2 | Bellek yerine PostgreSQL |
-| FR-13 Konsol menüsü ve örnek veri | 2, 7 | Örnek veri Faz 2'de; menünün yerini arayüz alır |
+| FR-13 Arayüz ve örnek veri | 2, 7 | Örnek veri Faz 2'de; konsol menüsünün yerini Next.js arayüzü alır |
 
-Faz 3, 4 ve 6 için sorumlular henüz belirlenmedi.
+Faz 3, 4, 6 ve 7 için sorumlular henüz belirlenmedi.
 
 ## Planlarken Eklenen Varsayımlar
 

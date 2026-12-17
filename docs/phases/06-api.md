@@ -1,6 +1,6 @@
 # Faz 6 — REST API
 
-**Amaç:** Business katmanını hem Next.js'in hem JavaFX'in kullanabileceği bir API ile dışarı açmak.
+**Amaç:** Business katmanını, Next.js arayüzünün kullanacağı bir REST API ile dışarı açmak.
 **Önkoşul:** [Faz 5](05-business.md)
 
 ## Genel Kurallar
@@ -10,6 +10,7 @@
 - Tarih `YYYY-MM-DD`, an UTC ISO-8601, tutar ondalık metindir (`"3933.00"`).
 - Listeler `page`, `size` (en fazla 100) ve `sort` alır.
 - Giriş gerektirmeyen adresler ayrıca listelenir; geri kalan her şey varsayılan olarak kapalıdır.
+- OpenAPI dokümanı arayüzle sözleşmedir. Next.js'in TypeScript tipleri bu dokümandan üretilir; alan adı veya tip değişikliği arayüzü de etkiler.
 
 ## Endpoint'ler
 
@@ -82,13 +83,15 @@ Beklenmeyen hatalarda ayrıntı istemciye gönderilmez, yalnızca loglanır.
 
 - JWT `Authorization: Bearer` başlığından okunur; sunucu oturumu tutulmaz.
 - Geçici şifreli hesap, şifresini değiştirene kadar yalnızca `/me` adreslerini kullanabilir.
-- Token'lar yanıt gövdesinde döner. Next.js kullanılırsa kendi sunucusu bunları `HttpOnly` çerezde saklar; JavaFX bellekte tutar.
-- Tarayıcı doğrudan backend'e bağlanmadığı sürece CORS kapalı kalır.
+- Token'lar yanıt gövdesinde döner. Bunları yalnızca Next.js sunucusu alır ve tarayıcıda `HttpOnly` çerezde saklar ([Faz 7](07-ui.md#oturum)).
+- API'yi yalnızca Next.js sunucusu çağırdığı için CORS kapalı kalır.
+- Giriş denemesi sınırı istemci IP'sine göre uygulanır. Next.js, gerçek istemci IP'sini `X-Forwarded-For` ile iletir; backend bu başlığa yalnızca Next.js sunucusundan geldiğinde güvenir.
 - Swagger yalnızca `dev` profilinde açıktır.
 
 ## Bitti Sayılması İçin
 
 - [ ] Tüm endpoint'ler Swagger'da örnekleriyle görünüyor
+- [ ] OpenAPI dokümanı `/v3/api-docs` adresinden alınabiliyor ve tip üretimi hatasız
 - [ ] Müşteri akışı uçtan uca HTTP testinden geçiyor
 - [ ] Token'sız istek, açık adresler dışında `401` alıyor
 - [ ] Kapsam dışı kayıt `404` dönüyor
