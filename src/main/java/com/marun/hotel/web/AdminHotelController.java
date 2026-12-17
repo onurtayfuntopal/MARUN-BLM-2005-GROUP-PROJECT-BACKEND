@@ -10,6 +10,7 @@ import com.marun.hotel.service.MediaImage;
 import com.marun.hotel.service.MediaService;
 import com.marun.hotel.service.RoomService;
 import com.marun.hotel.service.RoomService.RoomTypeDetails;
+import com.marun.hotel.service.Views.AmenityView;
 import com.marun.hotel.service.Views.ChainView;
 import com.marun.hotel.service.Views.HotelView;
 import com.marun.hotel.service.Views.RoomTypeView;
@@ -260,9 +261,9 @@ public class AdminHotelController {
     }
 
     @GetMapping("/amenities")
-    @Operation(summary = "Oda özellikleri")
-    public List<String> amenities() {
-        return rooms.amenityNames();
+    @Operation(summary = "Oda özellikleri", description = "Oda tipi oluşturur ve güncellerken amenityIds için.")
+    public List<AmenityView> amenities() {
+        return rooms.amenities();
     }
 
     // --- Odalar ---

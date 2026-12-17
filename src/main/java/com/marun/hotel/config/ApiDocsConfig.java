@@ -7,6 +7,8 @@ import io.swagger.v3.oas.models.info.Info;
 import io.swagger.v3.oas.models.media.StringSchema;
 import io.swagger.v3.oas.models.security.SecurityScheme;
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import org.springdoc.core.customizers.OpenApiCustomizer;
 import org.springdoc.core.utils.SpringDocUtils;
 import org.springframework.boot.jackson.autoconfigure.JsonMapperBuilderCustomizer;
 import org.springframework.context.annotation.Bean;
@@ -30,6 +32,25 @@ public class ApiDocsConfig {
     JsonMapperBuilderCustomizer decimalsAsText() {
         return builder -> builder.withConfigOverride(BigDecimal.class,
                 o -> o.setFormat(JsonFormat.Value.forShape(JsonFormat.Shape.STRING)));
+    }
+
+    /**
+     * Yanıt şemalarında her alan her zaman gönderilir (değeri {@code null} olabilir). İstek şemalarının zorunlu
+     * alanları ise doğrulama anotasyonlarından gelir. Böylece üretilen TypeScript tiplerinde yanıt alanları
+     * isteğe bağlı görünmez.
+     */
+    @Bean
+    OpenApiCustomizer responseFieldsArePresent() {
+        return api -> {
+            if (api.getComponents() == null || api.getComponents().getSchemas() == null) {
+                return;
+            }
+            api.getComponents().getSchemas().forEach((name, schema) -> {
+                if (!name.endsWith("Request") && schema.getProperties() != null) {
+                    schema.setRequired(new ArrayList<>(schema.getProperties().keySet()));
+                }
+            });
+        };
     }
 
     @Bean

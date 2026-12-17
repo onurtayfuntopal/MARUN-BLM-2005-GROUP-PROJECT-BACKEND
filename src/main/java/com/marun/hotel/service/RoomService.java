@@ -105,8 +105,9 @@ public class RoomService {
     }
 
     @Transactional(readOnly = true)
-    public List<String> amenityNames() {
-        return amenities.findAllByOrderByName().stream().map(Amenity::getName).toList();
+    public List<Views.AmenityView> amenities() {
+        return amenities.findAllByOrderByName().stream().map(a -> new Views.AmenityView(a.getId(), a.getName()))
+                .toList();
     }
 
     // --- Odalar ---

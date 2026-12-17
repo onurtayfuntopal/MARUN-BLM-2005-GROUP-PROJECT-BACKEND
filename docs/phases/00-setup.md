@@ -29,7 +29,7 @@ Spring Boot'un yönettiği sürümler elle yazılmaz. Diğerleri `pom.xml` için
 | `postgres` | 5433 | `docker/postgres` imajı (sabit sürüm ve sağlık kontrolü); kalıcı volume |
 | `minio` | 9000 (API), 9001 (konsol) | Kaynak koddan derlenir; kalıcı volume, healthcheck |
 | `backend` | 8080 | `app` profiliyle; geliştirirken IDE'den çalıştırılır |
-| `frontend` | 3000 | Faz 7'de eklenir; `app` profiliyle |
+| `frontend` | 3000 | `app` profiliyle; Next.js `standalone` imajı, backend'e `web` ağı üzerinden bağlanır |
 
 - İmajlarda `latest` kullanılmaz, sürüm sabitlenir. PostgreSQL 15 veya üzeri gerekir.
 - Portlar `.env` ile değiştirilebilir. PostgreSQL, makinedeki başka bir kurulumla çakışmasın diye 5433'tedir.
@@ -71,7 +71,9 @@ Gizli değerler repoya girmez. `.env.example` commit edilir, `.env` `.gitignore`
 | `JWT_SECRET` | Access token imza anahtarı, en az 32 karakter; varsayılanı yok, verilmezse uygulama açılmaz |
 | `SUPER_ADMIN_EMAIL`, `SUPER_ADMIN_PASSWORD` | İsteğe bağlı; sistemde hiç süper admin yoksa açılışta bu hesap oluşturulur |
 | `app.jobs.enabled` | Zamanlanmış işler (ödeme süresi dolan rezervasyonları her dakika iptal eden iş); varsayılan `true`, testlerde `false` |
-| `TRUSTED_PROXIES` | `X-Forwarded-For` başlığına güvenilen adresler (Next.js sunucusu), IP veya CIDR, virgülle; varsayılan `127.0.0.1,::1` |
+| `TRUSTED_PROXIES` | `X-Forwarded-For` başlığına güvenilen adresler (Next.js sunucusu), IP veya CIDR, virgülle; uygulamada varsayılan `127.0.0.1,::1`, Docker Compose'da Next.js konteynerinin sabit adresi `172.31.250.3` |
+| `FRONTEND_PORT` | Docker'da çalışan arayüz (varsayılan 3000) |
+| `COOKIE_SECURE` | Oturum çerezlerinde `Secure` bayrağı; Docker Compose'da yerel HTTP için `false`, HTTPS arkasında `true` |
 
 Varsayılan ayarlar canlı ortam için güvenlidir. Swagger, ayrıntılı sağlık bilgisi ve ileride örnek veri yalnızca `dev` profilinde açılır. Testler varsayılan ayarlarla ve Testcontainers ile çalışır.
 
