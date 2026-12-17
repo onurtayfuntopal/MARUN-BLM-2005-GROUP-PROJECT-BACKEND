@@ -31,3 +31,25 @@ jobs:
           cache-to: type=gha,mode=max
       - name: Derle ve test et
         run: ./mvnw -B verify
+
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Tip kontrolü
+        run: npm run typecheck
+      # API tipleri commit edilmiş dosyadan gelir; backend çalışmadan derlenir.
+      - name: Derle
+        run: npm run build

@@ -157,6 +157,11 @@ class ApiSecurityTests extends ApiTestBase {
         assertThat(schemas.path("PriceQuote").path("properties").path("total").path("type").asString())
                 .isEqualTo("string");
         assertThat(docs.body().path("components").path("securitySchemes").has("bearer")).isTrue();
+        // Yanıt alanları zorunlu; istek alanları doğrulamaya göre.
+        assertThat(schemas.path("ReservationView").path("required")).extracting(JsonNode::asString)
+                .contains("id", "status", "total", "roomId");
+        assertThat(schemas.path("RegisterRequest").path("required")).extracting(JsonNode::asString)
+                .doesNotContain("phone");
         // Her işlemin bir özeti var.
         JsonNode paths = docs.body().path("paths");
         for (String path : paths.propertyNames()) {

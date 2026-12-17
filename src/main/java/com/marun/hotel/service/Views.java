@@ -44,6 +44,9 @@ public final class Views {
                                int capacity, boolean active, List<String> amenities) {
     }
 
+    public record AmenityView(UUID id, String name) {
+    }
+
     public record RoomView(UUID id, UUID hotelId, UUID roomTypeId, String roomTypeName, String roomNumber, int floor,
                            RoomStatus status) {
     }

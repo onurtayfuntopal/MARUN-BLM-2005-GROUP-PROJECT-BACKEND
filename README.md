@@ -159,7 +159,7 @@ MARUN-BLM-2005-GROUP-PROJECT/
 ├── docker/minio/            # Kaynak koddan derlenen MinIO imajı
 ├── docker/postgres/         # Sürümü sabitlenmiş PostgreSQL imajı
 ├── docs/                    # Mimari ve faz dokümanları
-├── frontend/                # Next.js arayüzü (Faz 7'de eklenecek)
+├── frontend/                # Next.js arayüzü
 ├── src/main/java/com/marun/hotel/
 │   ├── domain/              # HotelChain, Hotel, Room, Guest, Reservation
 │   ├── persistence/         # Repository'ler
@@ -224,11 +224,13 @@ Testler (Docker açık ve MinIO imajı derlenmiş olmalı):
 .\mvnw.cmd verify
 ```
 
-Backend dahil her şeyi Docker'da çalıştırma:
+Backend ve arayüz dahil her şeyi Docker'da çalıştırma (arayüz: <http://localhost:3000>; örnek hesaplar ve sunum akışı [docs/DEMO.md](docs/DEMO.md)'de):
 
 ```powershell
 docker compose --profile app up -d --build
 ```
+
+Arayüzü geliştirme modunda çalıştırma ve uçtan uca testler için [frontend/README.md](frontend/README.md).
 
 Durdurma (veriler korunur):
 
