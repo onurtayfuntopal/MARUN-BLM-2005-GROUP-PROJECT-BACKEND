@@ -14,7 +14,7 @@
     <name>hotel</name>
     <description>Otel zinciri ve dinamik rezervasyon sistemi</description>
     <properties>
-        <java.version>17</java.version>
+        <java.version>25</java.version>
         <minio.version>9.0.4</minio.version>
         <!-- MinIO SDK'nın kullandığı sürümle aynı olmalı -->
         <okhttp.version>5.5.1</okhttp.version>
@@ -136,6 +136,14 @@
 
     <build>
         <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <!-- Testler Türkçe yerel ayarlı makinelerde de uygulamayla aynı ayarda çalışsın (HotelApplication). -->
+                    <argLine>-Duser.language=en -Duser.country=US</argLine>
+                </configuration>
+            </plugin>
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>

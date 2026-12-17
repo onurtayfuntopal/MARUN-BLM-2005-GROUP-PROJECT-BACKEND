@@ -8,7 +8,7 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 @TestConfiguration(proxyBeanMethods = false)
 public class TestcontainersConfiguration {
 
-    /** Sürüm docker-compose.yml ile aynı olmalı. */
+    /** Sürüm docker/postgres/Dockerfile ile aynı olmalı. */
     @Bean
     @ServiceConnection
     PostgreSQLContainer postgresContainer() {

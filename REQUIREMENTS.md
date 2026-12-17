@@ -4,7 +4,7 @@
 Birden fazla şubesi olan bir otel zincirinin odalarını, misafirlerini, rezervasyonlarını ve dinamik fiyatlandırmasını yöneten sistem: Java backend ve Next.js arayüzü.
 
 ## 2. Teknik Gereksinimler
-- JDK 17 veya üzeri
+- JDK 25
 - Spring Boot ve Maven; kütüphane listesi [Faz 0](docs/phases/00-setup.md) dokümanında
 - Arayüz Next.js ve TypeScript; Node.js 24 veya üzeri
 - Veritabanı PostgreSQL, görsel depolama MinIO; ikisi de Docker Compose ile çalışır

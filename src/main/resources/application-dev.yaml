@@ -1,3 +1,8 @@
+spring:
+  flyway:
+    # db/dev yalnızca örnek veri içerir; diğer profillerde çalışmaz.
+    locations: classpath:db/migration,classpath:db/dev
+
 springdoc:
   api-docs:
     enabled: true

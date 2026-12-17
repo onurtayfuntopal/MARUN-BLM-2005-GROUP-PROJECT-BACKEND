@@ -1,7 +1,7 @@
 # Faz 0 — Kurulum ve Altyapı
 
 **Amaç:** Her ekip üyesinin aynı ortamı aynı komutlarla çalıştırabilmesi.
-**Önkoşul:** JDK 17+ ve Docker. Maven kurmak gerekmez, Maven Wrapper kullanılır. Arayüz geliştirenler için Faz 7'de Node.js gerekir.
+**Önkoşul:** JDK 25 ve Docker. Maven kurmak gerekmez, Maven Wrapper kullanılır. Arayüz geliştirenler için Faz 7'de Node.js gerekir.
 
 ## Bağımlılıklar
 
@@ -18,7 +18,7 @@
 | Spring Boot Test, Testcontainers | Gerçek PostgreSQL ve MinIO ile test | 1+ |
 | ArchUnit | Katman kurallarını test etme | 2+ |
 
-Spring Boot'un yönettiği sürümler elle yazılmaz. Diğerleri `pom.xml` içinde sabitlenir. Java hedef sürümü 17'dir.
+Spring Boot'un yönettiği sürümler elle yazılmaz. Diğerleri `pom.xml` içinde sabitlenir. Java hedef sürümü 25'tir (LTS). Daha eski bir JDK ile proje derlenmez.
 
 `okhttp-jvm`, MinIO SDK'nın Maven'da eksik kalan bağımlılığıdır. SDK güncellenirse sürümü birlikte güncellenir.
 
@@ -26,7 +26,7 @@ Spring Boot'un yönettiği sürümler elle yazılmaz. Diğerleri `pom.xml` için
 
 | Servis | Port | Not |
 | --- | --- | --- |
-| `postgres` | 5433 | Kalıcı volume, healthcheck |
+| `postgres` | 5433 | `docker/postgres` imajı (sabit sürüm ve sağlık kontrolü); kalıcı volume |
 | `minio` | 9000 (API), 9001 (konsol) | Kaynak koddan derlenir; kalıcı volume, healthcheck |
 | `backend` | 8080 | `app` profiliyle; geliştirirken IDE'den çalıştırılır |
 | `frontend` | 3000 | Faz 7'de eklenir; `app` profiliyle |
@@ -87,6 +87,7 @@ src/main/java/com/marun/hotel/
 src/main/resources/db/migration/   # Flyway dosyaları
 src/test/java/com/marun/hotel/
 docker/minio/Dockerfile
+docker/postgres/Dockerfile
 Dockerfile                         # backend
 ```
 
