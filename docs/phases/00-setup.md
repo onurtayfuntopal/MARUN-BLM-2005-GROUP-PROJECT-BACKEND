@@ -1,7 +1,7 @@
 # Faz 0 — Kurulum ve Altyapı
 
 **Amaç:** Her ekip üyesinin aynı ortamı aynı komutlarla çalıştırabilmesi.
-**Önkoşul:** JDK 17+ ve Docker. Maven kurmak gerekmez, Maven Wrapper kullanılır.
+**Önkoşul:** JDK 17+ ve Docker. Maven kurmak gerekmez, Maven Wrapper kullanılır. Arayüz geliştirenler için Faz 7'de Node.js gerekir.
 
 ## Bağımlılıklar
 
@@ -29,6 +29,7 @@ Spring Boot'un yönettiği sürümler elle yazılmaz. Diğerleri `pom.xml` için
 | `postgres` | 5433 | Kalıcı volume, healthcheck |
 | `minio` | 9000 (API), 9001 (konsol) | Kaynak koddan derlenir; kalıcı volume, healthcheck |
 | `backend` | 8080 | `app` profiliyle; geliştirirken IDE'den çalıştırılır |
+| `frontend` | 3000 | Faz 7'de eklenir; `app` profiliyle |
 
 - İmajlarda `latest` kullanılmaz, sürüm sabitlenir. PostgreSQL 15 veya üzeri gerekir.
 - Portlar `.env` ile değiştirilebilir. PostgreSQL, makinedeki başka bir kurulumla çakışmasın diye 5433'tedir.

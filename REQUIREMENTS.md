@@ -1,11 +1,12 @@
 # Gereksinim Dokümanı — Otel Zinciri ve Dinamik Rezervasyon Sistemi
 
 ## 1. Amaç
-Birden fazla şubesi olan bir otel zincirinin odalarını, misafirlerini, rezervasyonlarını ve dinamik fiyatlandırmasını yöneten bir Java uygulaması.
+Birden fazla şubesi olan bir otel zincirinin odalarını, misafirlerini, rezervasyonlarını ve dinamik fiyatlandırmasını yöneten sistem: Java backend ve Next.js arayüzü.
 
 ## 2. Teknik Gereksinimler
 - JDK 17 veya üzeri
 - Spring Boot ve Maven; kütüphane listesi [Faz 0](docs/phases/00-setup.md) dokümanında
+- Arayüz Next.js ve TypeScript; Node.js 24 veya üzeri
 - Veritabanı PostgreSQL, görsel depolama MinIO; ikisi de Docker Compose ile çalışır
 - Kaynak dosyalar UTF-8
 - Para değerleri `BigDecimal`, tarihler `LocalDate`
@@ -28,7 +29,7 @@ Durum: ✅ model katmanında hazır · ⬜ yapılacak
 | FR-10 | Rezervasyon oluşturma, güncelleme, iptal, check-in ve check-out servisleri | Koray Çiftçi | ⬜ |
 | FR-11 | Misafir kaydı ve sorgulama | Koray Çiftçi | ⬜ |
 | FR-12 | Veriler PostgreSQL'de saklanır | Koray Çiftçi | ⬜ |
-| FR-13 | Kullanıcı arayüzü (Next.js veya JavaFX) ve örnek veri | Onur Tayfun Topal | ⬜ |
+| FR-13 | Next.js kullanıcı arayüzü ve örnek veri | Onur Tayfun Topal | ⬜ |
 
 ## 4. Fiyatlandırma Kuralları
 
@@ -43,6 +44,6 @@ Sezon ve doluluk her geceye ayrı, diğer çarpanlar toplama uygulanır. Ayrınt
 | Sadık müşteri (aynı zincirde tamamlanmış en az 3 konaklama) | 0.95 |
 
 ## 5. İşlevsel Olmayan Gereksinimler
-- Katmanlı yapı: arayüz → REST API → servis → veri; domain diğer katmanlara bağımlı değildir.
+- Katmanlı yapı: Next.js arayüzü → REST API → servis → veri; domain diğer katmanlara bağımlı değildir.
 - Geçersiz girdiler ve geçersiz işlemler anlamlı bir hata mesajıyla reddedilir.
 - Fiyatlandırma, çakışan tarihler ve durum geçişleri test edilir; her üye kendi bölümünün testlerini yazar.

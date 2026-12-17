@@ -17,7 +17,7 @@ Java ile geliştirilen **Otel Zinciri ve Dinamik Rezervasyon Sistemi**, birden f
 
 ```mermaid
 flowchart TD
-    UI["Arayüz (Next.js veya JavaFX, karar bekliyor)"]
+    UI["Next.js arayüzü (BFF)"]
     API["Presentation: REST API"]
     SEC["Security: JWT, rol ve kapsam"]
     SVC["Business: servisler, dinamik fiyatlandırma"]
@@ -37,7 +37,7 @@ flowchart TD
     STO --> MIN
 ```
 
-Ayrıntılar ve faz planı: [docs/README.md](docs/README.md). Şu an **Faz 0 (kurulum)** ve **Faz 1 (veritabanı)** tamamlandı.
+Java yalnızca REST API sunan backend'dir; ekranlar Next.js ile yazılır. Ayrıntılar ve faz planı: [docs/README.md](docs/README.md). Şu an **Faz 0 (kurulum)** ve **Faz 1 (veritabanı)** tamamlandı.
 
 ---
 
@@ -158,6 +158,7 @@ stateDiagram-v2
 MARUN-BLM-2005-GROUP-PROJECT/
 ├── docker/minio/            # Kaynak koddan derlenen MinIO imajı
 ├── docs/                    # Mimari ve faz dokümanları
+├── frontend/                # Next.js arayüzü (Faz 7'de eklenecek)
 ├── src/main/java/com/marun/hotel/
 │   ├── domain/              # HotelChain, Hotel, Room, Guest, Reservation
 │   ├── persistence/         # Repository'ler
@@ -181,6 +182,7 @@ MARUN-BLM-2005-GROUP-PROJECT/
 
 - JDK 17 veya üzeri
 - Docker Desktop (çalışır durumda)
+- Arayüz geliştirmek için Node.js 24 veya üzeri (Faz 7'den itibaren)
 
 Maven kurmak gerekmez. Komutlar PowerShell içindir; macOS ve Linux'ta `.\mvnw.cmd` yerine `./mvnw` kullanın.
 

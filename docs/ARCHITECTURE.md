@@ -1,6 +1,6 @@
 # Sistem Mimarisi — Otel Zinciri ve Dinamik Rezervasyon Sistemi
 
-> **Durum:** Kararlar kesinleşti, uygulama başlamadı. Faz dokümanları için [docs/README.md](README.md) dosyasına bakın.
+> **Durum:** Kararlar kesinleşti. Faz 0 ve 1 tamamlandı. Faz dokümanları için [docs/README.md](README.md) dosyasına bakın.
 
 ## 1. Kararlar
 
@@ -13,13 +13,15 @@
 | Ücretsiz iptal | Otelin giriş saatinden 48 saat öncesine kadar |
 | Sadık müşteri | Aynı zincirde tamamlanmış (`CHECKED_OUT`) en az 3 konaklama |
 | Ödenmemiş rezervasyon | 15 dakika sonra otomatik iptal |
-| Arayüz | **Açık:** Next.js veya JavaFX. Son faza bırakıldı, backend'i etkilemez |
+| Backend | Java ve Spring Boot; yalnızca REST API sunar, ekran üretmez |
+| Arayüz | Next.js (TypeScript); backend'e yalnızca kendi sunucusu üzerinden bağlanır |
 
 ## 2. Katmanlar
 
 ```mermaid
 flowchart TD
-    UI["Arayüz (Next.js veya JavaFX)"]
+    BR["Tarayıcı"]
+    UI["Next.js: sayfalar ve BFF sunucusu"]
     P["Presentation: REST controller, DTO, hata yönetimi"]
     S["Security: JWT, rol ve kapsam kontrolü"]
     B["Business: servisler, fiyatlandırma, transaction"]
@@ -29,7 +31,9 @@ flowchart TD
     PG[("PostgreSQL")]
     M[("MinIO")]
 
-    UI -->|REST| S
+    BR -->|"HTTPS, HttpOnly çerez"| UI
+    UI -->|"REST, Bearer JWT"| S
+    BR -.->|"görsel okuma"| M
     S --> P
     P --> B
     B --> D
@@ -39,15 +43,24 @@ flowchart TD
     F --> M
 ```
 
+Sistem iki uygulamadan oluşur: repo kökündeki Java uygulaması (backend) ve `frontend/` klasöründeki Next.js uygulaması. Presentation katmanı ikisine bölünür: Java tarafı REST API'dir, Next.js tarafı ekranlardır.
+
 Kurallar:
 
+- Tarayıcı Java API'ye doğrudan bağlanmaz. İstekler Next.js sunucusundan geçer (BFF: Backend for Frontend); token'lar tarayıcıya hiç verilmez.
+- Tarayıcının doğrudan eriştiği tek servis, herkese açık görseller için MinIO'dur.
+- İş kuralı, fiyat hesabı ve yetki kararı yalnızca Java'dadır; Next.js sonucu gösterir.
 - Controller yalnızca servisi çağırır, repository'ye erişmez.
 - API entity döndürmez, DTO döndürür.
 - Business katmanı MinIO'yu tanımaz; yalnızca `FileStorage` arayüzünü bilir.
 - Domain sınıfları aynı zamanda JPA entity olarak kullanılır.
 - Kapsam kontrolü (hangi zincir, hangi otel) Business katmanında da uygulanır.
 
-**Teknolojiler:** Java 17+, Maven, Spring Boot, Spring Security, Spring Data JPA, Flyway, OpenAPI/Swagger, Testcontainers, PostgreSQL, MinIO, Docker Compose.
+**Teknolojiler:**
+
+- **Backend:** Java 17+, Maven, Spring Boot, Spring Security, Spring Data JPA, Flyway, OpenAPI/Swagger, Testcontainers
+- **Arayüz:** Next.js (App Router), TypeScript, Tailwind CSS, Zod, Playwright; ayrıntılar [Faz 7](phases/07-ui.md)
+- **Altyapı:** PostgreSQL, MinIO, Docker Compose
 
 ## 3. Roller ve Yetkilendirme
 
@@ -138,4 +151,4 @@ En alt katmandan en üste doğru ilerlenir. Her faz, altındaki fazların bitmi�
 | [4](phases/04-security.md) | Kimlik ve yetkilendirme | Müdür başka otele erişemiyor |
 | [5](phases/05-business.md) | İş kuralları | Rezervasyon akışı servis seviyesinde çalışıyor |
 | [6](phases/06-api.md) | REST API | Uçtan uca rezervasyon HTTP ile yapılıyor |
-| [7](phases/07-ui.md) | Arayüz (ertelendi) | Ana akışlar ekrandan çalışıyor |
+| [7](phases/07-ui.md) | Next.js arayüzü | Her rol ana akışını ekrandan tamamlıyor |
