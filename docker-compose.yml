@@ -1,5 +1,6 @@
 # Altyapı:                       docker compose up -d --build
 # Backend ve arayüzle birlikte:   docker compose --profile app up -d --build
+# Arayüz ayrı repodadır (MARUN-BLM-2005-GROUP-PROJECT-FRONTEND) ve bu reponun yanına klonlanır.
 name: marun-hotel
 
 services:
@@ -72,7 +73,8 @@ services:
 
   frontend:
     profiles: [app]
-    build: frontend
+    # Varsayılan: bu reponun yanındaki arayüz klonu. Başka bir yer için .env'de FRONTEND_PATH.
+    build: ${FRONTEND_PATH:-../MARUN-BLM-2005-GROUP-PROJECT-FRONTEND}
     image: marun-hotel/frontend:local
     environment:
       API_BASE_URL: http://backend:8080/api/v1
