@@ -4,6 +4,8 @@ Sunumda örnek veriyle her rolün ana akışı. Yaklaşık 10 dakika.
 
 ## Hazırlık
 
+Arayüz reposu bu reponun yanına klonlanmış olmalı (bkz. README). Backend klasöründe:
+
 ```powershell
 docker compose --profile app up -d --build
 ```
@@ -18,7 +20,7 @@ Arayüz: <http://localhost:3000>. Örnek veri `dev` profilinde otomatik yükleni
 | Resepsiyon (Lale Taksim) | `taksim.resepsiyon@marun.test` | `Hotel.2026` |
 | Müşteri | `musteri@marun.test` | `Hotel.2026` |
 
-Bu şifreler yalnızca geliştirme verisi içindir. Sunumdan önce `npm run e2e` (frontend klasöründe) ile akışların çalıştığı doğrulanabilir.
+Bu şifreler yalnızca geliştirme verisi içindir. Sunumdan önce arayüz reposunda `npm run e2e` ile akışların çalıştığı doğrulanabilir.
 
 ## 1. Müşteri: arama → fiyat dökümü → rezervasyon → ödeme
 

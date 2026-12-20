@@ -43,7 +43,7 @@ flowchart TD
     F --> M
 ```
 
-Sistem iki uygulamadan oluşur: repo kökündeki Java uygulaması (backend) ve `frontend/` klasöründeki Next.js uygulaması. Presentation katmanı ikisine bölünür: Java tarafı REST API'dir, Next.js tarafı ekranlardır.
+Sistem iki uygulamadan oluşur: bu repodaki Java uygulaması (backend) ve ayrı repodaki Next.js uygulaması ([MARUN-BLM-2005-GROUP-PROJECT-FRONTEND](https://github.com/onurtayfuntopal/MARUN-BLM-2005-GROUP-PROJECT-FRONTEND)). Presentation katmanı ikisine bölünür: Java tarafı REST API'dir, Next.js tarafı ekranlardır.
 
 Kurallar:
 

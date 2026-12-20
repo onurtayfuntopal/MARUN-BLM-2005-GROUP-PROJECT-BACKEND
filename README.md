@@ -155,11 +155,10 @@ stateDiagram-v2
 ## Proje Yapısı
 
 ```text
-MARUN-BLM-2005-GROUP-PROJECT/
+MARUN-BLM-2005-GROUP-PROJECT-BACKEND/
 ├── docker/minio/            # Kaynak koddan derlenen MinIO imajı
 ├── docker/postgres/         # Sürümü sabitlenmiş PostgreSQL imajı
 ├── docs/                    # Mimari ve faz dokümanları
-├── frontend/                # Next.js arayüzü
 ├── src/main/java/com/marun/hotel/
 │   ├── domain/              # HotelChain, Hotel, Room, Guest, Reservation
 │   ├── persistence/         # Repository'ler
@@ -224,13 +223,21 @@ Testler (Docker açık ve MinIO imajı derlenmiş olmalı):
 .\mvnw.cmd verify
 ```
 
-Backend ve arayüz dahil her şeyi Docker'da çalıştırma (arayüz: <http://localhost:3000>; örnek hesaplar ve sunum akışı [docs/DEMO.md](docs/DEMO.md)'de):
+Backend ve arayüz dahil her şeyi Docker'da çalıştırma (arayüz: <http://localhost:3000>; örnek hesaplar ve sunum akışı [docs/DEMO.md](docs/DEMO.md)'de). Arayüz ayrı repodadır: [MARUN-BLM-2005-GROUP-PROJECT-FRONTEND](https://github.com/onurtayfuntopal/MARUN-BLM-2005-GROUP-PROJECT-FRONTEND). Bu reponun yanına klonlanmalıdır:
+
+```text
+blm-2005-group-project/
+├── MARUN-BLM-2005-GROUP-PROJECT-BACKEND/
+└── MARUN-BLM-2005-GROUP-PROJECT-FRONTEND/
+```
+
+Farklı bir yer için `.env`'de `FRONTEND_PATH` verilir.
 
 ```powershell
 docker compose --profile app up -d --build
 ```
 
-Arayüzü geliştirme modunda çalıştırma ve uçtan uca testler için [frontend/README.md](frontend/README.md).
+Arayüzü geliştirme modunda çalıştırma ve uçtan uca testler için arayüz reposunun [README dosyası](https://github.com/onurtayfuntopal/MARUN-BLM-2005-GROUP-PROJECT-FRONTEND#readme).
 
 Durdurma (veriler korunur):
 
