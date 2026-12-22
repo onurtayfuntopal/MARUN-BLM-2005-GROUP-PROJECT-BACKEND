@@ -10,7 +10,7 @@ Arayüz reposu bu reponun yanına klonlanmış olmalı (bkz. README). Backend kl
 docker compose --profile app up -d --build
 ```
 
-Arayüz: <http://localhost:3000>. Örnek veri `dev` profilinde otomatik yüklenir: iki zincir (Lale Otelleri, Martı Resort), dört otel (İstanbul, Bursa, İzmir, Bodrum), her otelde üç oda tipi ve on oda.
+Arayüz: <http://localhost:3000>. Örnek veri `dev` profilinde otomatik yüklenir: iki zincir (Lale Otelleri, Martı Resort), dört otel (İstanbul, Bursa, İzmir, Bodrum), her otelde beş oda tipi ve on oda.
 
 | Rol | E-posta | Şifre |
 | --- | --- | --- |
