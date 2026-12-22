@@ -1,0 +1,52 @@
+# Sunucu / canlı demo yapılandırması (override)
+# Kullanım: docker compose -f docker-compose.yml -f docker-compose.prod.yml --profile app up -d --build
+#
+# - postgres, minio, backend ve frontend dışarıya port açmaz; yalnızca Docker iç ağında haberleşir.
+# - Dışarıya sadece gateway açılır; domain'in reverse proxy'si (Nginx/Caddy/Cloudflare vb.) bu porta bağlanır.
+# - Tek domain üzerinden hem arayüz (/) hem otel görselleri (/hotel-media/) sunulur.
+
+services:
+  postgres:
+    ports: !reset []
+
+  minio:
+    ports: !reset []
+
+  backend:
+    ports: !reset []
+    environment:
+      # Sunum/demo için örnek verilerle dev profili varsayılandır; temiz canlı DB için .env'de boş bırakın.
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
+
+  frontend:
+    ports: !reset []
+    environment:
+      # Domain HTTPS arkasındaysa true; sadece HTTP test ediliyorsa .env'de false yapın.
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+      # Gateway + dış reverse proxy arkasında gerçek istemci IP'sini korumak için zorunlu (client-ip.cjs).
+      TRUST_FORWARDED_FOR: "true"
+
+  gateway:
+    profiles: [app]
+    image: nginx:1.27-alpine
+    volumes:
+      - ./docker/gateway/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      # Varsayılan: sadece sunucu içinden (reverse proxy -> 127.0.0.1:3000).
+      # Doğrudan dışarı açmak için .env'de APP_BIND=0.0.0.0 ve APP_PORT=80 verilebilir.
+      - "${APP_BIND:-127.0.0.1}:${APP_PORT:-3000}:80"
+    networks:
+      - default
+      - web
+    depends_on:
+      frontend:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/giris"]
+      interval: 10s
+      timeout: 3s
+      start_period: 10s
+      retries: 5
+    restart: unless-stopped
