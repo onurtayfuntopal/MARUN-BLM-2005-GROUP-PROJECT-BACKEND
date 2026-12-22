@@ -34,6 +34,7 @@ public class SecurityConfig {
             Api.V1 + "/quotes"
     };
     private static final String[] PUBLIC_GET = {
+            Api.V1 + "/cities",
             Api.V1 + "/hotels",
             Api.V1 + "/hotels/*",
             Api.V1 + "/availability",

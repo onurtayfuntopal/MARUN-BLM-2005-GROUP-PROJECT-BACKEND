@@ -27,6 +27,7 @@
 
 | Metot | Adres | Açıklama |
 | --- | --- | --- |
+| GET | `/cities` | Otel açılabilecek 81 il, Türkçe alfabe sırasıyla |
 | GET | `/hotels?city=` | Otel listesi |
 | GET | `/hotels/{id}` | Detay, oda tipleri, görseller |
 | GET | `/availability?city=&hotelId=&checkIn=&checkOut=&guests=` | Müsait tipler ve fiyat |

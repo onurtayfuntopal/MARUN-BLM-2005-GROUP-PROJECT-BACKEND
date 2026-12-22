@@ -53,6 +53,32 @@ class HotelModelTests {
     }
 
     @Test
+    void hotelCityMustBeOneOfTheProvincesAndIsStoredWithItsOfficialName() {
+        Hotel hotel = new Hotel(f.chain, "Otel", "  IZMIR ", "Adres", 4);
+        assertThat(hotel.getCity()).isEqualTo("İzmir");
+
+        hotel.relocate("sanliurfa", "Adres");
+        assertThat(hotel.getCity()).isEqualTo("Şanlıurfa");
+
+        assertThatThrownBy(() -> new Hotel(f.chain, "Otel", "Kadıköy", "Adres", 4))
+                .isInstanceOf(DomainException.class)
+                .hasMessageContaining("81 ilinden");
+        assertThatThrownBy(() -> hotel.relocate("Atlantis", "Adres")).isInstanceOf(DomainException.class);
+        assertThat(hotel.getCity()).isEqualTo("Şanlıurfa");
+    }
+
+    @Test
+    void roomTypeCapacityIsAtMostSeven() {
+        RoomType family = new RoomType(f.hotel, "Aile", new BigDecimal("3000"), 7);
+        assertThat(family.getCapacity()).isEqualTo(RoomType.MAX_CAPACITY);
+
+        assertThatThrownBy(() -> new RoomType(f.hotel, "Büyük", new BigDecimal("3000"), 8))
+                .isInstanceOf(DomainException.class);
+        assertThatThrownBy(() -> family.changeCapacity(8)).isInstanceOf(DomainException.class);
+        assertThatThrownBy(() -> family.changeCapacity(0)).isInstanceOf(DomainException.class);
+    }
+
+    @Test
     void roleAssignmentsCarryOnlyTheirOwnScope() {
         UserAccount user = new UserAccount("mudur@example.com", "hash", "Mehmet Demir");
 

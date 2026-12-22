@@ -38,6 +38,8 @@ Kimlik nesne oluşturulurken atandığı için `equals`/`hashCode` kaydetmeden �
 - Şu anki zamana bağlı metotlar zamanı parametre olarak alır, böylece test edilebilir.
 - Rol atamaları yalnızca fabrika metotlarıyla oluşur (`RoleAssignment.hotelManager(user, hotel)` gibi); rol ile kapsamı her zaman uyumludur.
 - Oda, oteli tipinden alır; başka otelin tipine taşınamaz. Rezervasyon da misafirin zincirini, odanın otelini ve kişi sayısını oluşturulurken denetler.
+- `Provinces`, Türkiye'nin 81 ilini tutar. Otelin şehri bunlardan biri olmalıdır; yazım farkı `CityKey` ile giderilir ve il resmi adıyla saklanır ("izmir" → "İzmir"). Liste `GET /cities` ile yayınlanır.
+- Oda tipi kapasitesi en fazla 7 kişidir (`RoomType.MAX_CAPACITY`); aynı sınır veritabanında `ck_room_type_capacity` ile de korunur (V6 migration'ı, eski büyük kapasiteleri 7'ye indirir).
 - `CityKey`, şehir adını Türkçe kurallarla küçük harfe çevirip aksanları kaldırır: "İzmir", "izmir" ve "IZMIR" aynı anahtarı verir.
 - Domain Spring'e bağımlı değildir; yalnızca JPA anotasyonlarını kullanır (ArchUnit ile denetlenir).
 

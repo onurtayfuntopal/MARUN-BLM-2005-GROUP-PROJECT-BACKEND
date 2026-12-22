@@ -47,7 +47,7 @@ public class Hotel extends BaseEntity {
     }
 
     public void relocate(String city, String address) {
-        this.city = Checks.text(city, 100, "Şehir");
+        this.city = Provinces.require(Checks.text(city, 100, "Şehir"));
         this.cityKey = CityKey.of(this.city);
         this.address = Checks.text(address, 500, "Adres");
     }

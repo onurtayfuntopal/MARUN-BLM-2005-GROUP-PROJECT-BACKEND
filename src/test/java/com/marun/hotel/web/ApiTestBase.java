@@ -86,7 +86,8 @@ abstract class ApiTestBase {
         clock.set(START);
         http = RestClient.builder().baseUrl("http://localhost:" + port).build();
         suffix = UUID.randomUUID().toString().substring(0, 8);
-        city = "Apitest" + suffix;
+        // Örnek veride oteli olmayan bir il; aramalarda yalnızca bu testin otelleri görünür.
+        city = "Bayburt";
         chain = chains.create(SETUP, "API Zinciri " + suffix);
         hotel = hotels.create(SETUP, chain.id(), new HotelDetails("API Otel " + suffix, city, "Merkez", null, null, 4,
                 null, null));

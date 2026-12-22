@@ -103,6 +103,14 @@ class DatabaseSchemaTests {
     }
 
     @Test
+    void rejectsRoomTypeCapacityAboveSeven() {
+        assertViolates("ck_room_type_capacity", () -> insert("""
+                INSERT INTO room_type (hotel_id, name, base_price, capacity)
+                VALUES (?, 'Büyük', 1000, 8) RETURNING id
+                """, hotel));
+    }
+
+    @Test
     void rejectsCheckOutOnCheckInDay() {
         assertViolates("ck_reservation_dates", () -> reserve(room, JUNE_10, JUNE_10, "CONFIRMED"));
     }

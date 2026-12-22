@@ -22,7 +22,7 @@
 | --- | --- | --- |
 | `hotel_chain` | id, name, status | `name` benzersiz |
 | `hotel` | id, chain_id, name, city, city_key, address, phone, email, star_rating, check_in_time, check_out_time, status | (chain_id, name) benzersiz; yıldız 1–5; telefon ve e-posta boş olabilir |
-| `room_type` | id, hotel_id, name, description, base_price, capacity, status | (hotel_id, name) benzersiz; fiyat ve kapasite > 0 |
+| `room_type` | id, hotel_id, name, description, base_price, capacity, status | (hotel_id, name) benzersiz; fiyat > 0; kapasite 1–7 |
 | `room` | id, hotel_id, room_type_id, room_number, floor, status | (hotel_id, room_number) benzersiz; durum `ACTIVE`, `OUT_OF_SERVICE` veya `PASSIVE` |
 | `amenity` | id, name | `name` benzersiz |
 | `room_type_amenity` | room_type_id, amenity_id | Bileşik birincil anahtar |
