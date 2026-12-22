@@ -21,6 +21,13 @@ public interface HotelRepository extends JpaRepository<Hotel, UUID> {
 
     List<Hotel> findByCityKeyAndStatusOrderByName(String cityKey, RecordStatus status);
 
+    /** Herkese açık liste: tüm aktif oteller. */
+    default List<Hotel> findActive() {
+        return findByStatusOrderByCityKeyAscNameAsc(RecordStatus.ACTIVE);
+    }
+
+    List<Hotel> findByStatusOrderByCityKeyAscNameAsc(RecordStatus status);
+
     List<Hotel> findByChainIdOrderByName(UUID chainId);
 
     /** Yönetim listesi: süper admin hepsini, diğerleri verilen zincir ve otelleri görür. Pasifler dahil. */
