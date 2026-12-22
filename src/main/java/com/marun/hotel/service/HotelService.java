@@ -98,6 +98,12 @@ public class HotelService {
         return hotels.findActiveByCity(city).stream().filter(h -> h.getChain().isActive()).map(Views::hotel).toList();
     }
 
+    /** Herkese açık: aktif zincirlerin tüm aktif otelleri, şehre ve ada göre sıralı. */
+    @Transactional(readOnly = true)
+    public List<HotelView> listActive() {
+        return hotels.findActive().stream().filter(h -> h.getChain().isActive()).map(Views::hotel).toList();
+    }
+
     /** Herkese açık; pasif otel bulunamaz. */
     @Transactional(readOnly = true)
     public HotelView get(UUID hotelId) {

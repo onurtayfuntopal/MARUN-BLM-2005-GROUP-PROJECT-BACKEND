@@ -24,6 +24,11 @@ class CustomerFlowApiTests extends ApiTestBase {
         assertThat(hotelsInCity.status()).isEqualTo(200);
         assertThat(hotelsInCity.body().get(0).path("id").asString()).isEqualTo(hotel.id().toString());
 
+        // Şehir verilmezse tüm aktif oteller döner (ana sayfa listesi).
+        Response allHotels = get("/api/v1/hotels", null);
+        assertThat(allHotels.status()).isEqualTo(200);
+        assertThat(allHotels.body().findValuesAsString("id")).contains(hotel.id().toString());
+
         Response cities = get("/api/v1/cities", null);
         assertThat(cities.status()).isEqualTo(200);
         assertThat(cities.body()).hasSize(81);

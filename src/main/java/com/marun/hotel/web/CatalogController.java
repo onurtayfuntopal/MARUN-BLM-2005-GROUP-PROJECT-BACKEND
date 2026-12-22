@@ -18,7 +18,6 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import java.time.LocalDate;
 import java.util.List;
@@ -71,9 +70,11 @@ public class CatalogController {
     }
 
     @GetMapping("/hotels")
-    @Operation(summary = "Şehirdeki oteller", description = "Şehir adında büyük/küçük harf ve Türkçe karakter farkı gözetilmez.")
-    public List<HotelView> hotels(@Parameter(example = "İzmir") @RequestParam @NotBlank String city) {
-        return hotels.searchByCity(city);
+    @Operation(summary = "Oteller", description = """
+            Şehir verilirse o şehirdeki oteller (büyük/küçük harf ve Türkçe karakter farkı gözetilmez), verilmezse \
+            tüm aktif oteller döner.""")
+    public List<HotelView> hotels(@Parameter(example = "İzmir") @RequestParam(required = false) String city) {
+        return city == null || city.isBlank() ? hotels.listActive() : hotels.searchByCity(city);
     }
 
     @GetMapping("/hotels/{id}")
