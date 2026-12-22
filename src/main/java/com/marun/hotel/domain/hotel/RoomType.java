@@ -60,8 +60,11 @@ public class RoomType extends BaseEntity {
         this.basePrice = Checks.positiveMoney(basePrice, "Taban fiyat");
     }
 
+    /** Bir odada kalabilecek en fazla kişi. */
+    public static final int MAX_CAPACITY = 7;
+
     public void changeCapacity(int capacity) {
-        this.capacity = Checks.range(capacity, 1, 20, "Kapasite");
+        this.capacity = Checks.range(capacity, 1, MAX_CAPACITY, "Kapasite");
     }
 
     public void replaceAmenities(Collection<Amenity> amenities) {

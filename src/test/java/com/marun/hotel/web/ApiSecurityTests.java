@@ -21,7 +21,7 @@ class ApiSecurityTests extends ApiTestBase {
     private static final Set<String> PUBLIC = Set.of(
             "POST /api/v1/auth/register", "POST /api/v1/auth/login", "POST /api/v1/auth/refresh",
             "POST /api/v1/auth/logout", "GET /api/v1/hotels", "GET /api/v1/hotels/{id}",
-            "GET /api/v1/availability", "POST /api/v1/quotes");
+            "GET /api/v1/availability", "POST /api/v1/quotes", "GET /api/v1/cities");
 
     /** Entity sınıflarının adları; OpenAPI şemalarında görünmemeli. */
     private static final Set<String> ENTITIES = Set.of("UserAccount", "RoleAssignment", "RefreshToken", "Hotel",

@@ -1,6 +1,7 @@
 package com.marun.hotel.web;
 
 import com.marun.hotel.domain.common.DomainException;
+import com.marun.hotel.domain.hotel.Provinces;
 import com.marun.hotel.domain.pricing.PriceQuote;
 import com.marun.hotel.security.CurrentUser;
 import com.marun.hotel.service.AvailabilityService;
@@ -61,6 +62,12 @@ public class CatalogController {
         this.rooms = rooms;
         this.media = media;
         this.availability = availability;
+    }
+
+    @GetMapping("/cities")
+    @Operation(summary = "Şehirler", description = "Otel açılabilecek 81 il, Türkçe alfabe sırasıyla.")
+    public List<String> cities() {
+        return Provinces.ALL;
     }
 
     @GetMapping("/hotels")

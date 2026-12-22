@@ -24,6 +24,11 @@ class CustomerFlowApiTests extends ApiTestBase {
         assertThat(hotelsInCity.status()).isEqualTo(200);
         assertThat(hotelsInCity.body().get(0).path("id").asString()).isEqualTo(hotel.id().toString());
 
+        Response cities = get("/api/v1/cities", null);
+        assertThat(cities.status()).isEqualTo(200);
+        assertThat(cities.body()).hasSize(81);
+        assertThat(cities.body().get(0).asString()).isEqualTo("Adana");
+
         Response detail = get("/api/v1/hotels/" + hotel.id(), null);
         assertThat(detail.body().path("roomTypes")).hasSize(1);
         assertThat(detail.body().path("roomTypes").get(0).path("roomType").path("basePrice").isString()).isTrue();

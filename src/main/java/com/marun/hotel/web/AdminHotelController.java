@@ -2,6 +2,7 @@ package com.marun.hotel.web;
 
 import com.marun.hotel.domain.common.DomainException;
 import com.marun.hotel.domain.hotel.RoomStatus;
+import com.marun.hotel.domain.hotel.RoomType;
 import com.marun.hotel.security.CurrentUser;
 import com.marun.hotel.service.ChainService;
 import com.marun.hotel.service.HotelService;
@@ -70,7 +71,7 @@ public class AdminHotelController {
     public record HotelCreateRequest(
             @NotNull UUID chainId,
             @Schema(example = "Lale Kordon") @NotBlank @Size(max = 150) String name,
-            @Schema(example = "İzmir") @NotBlank @Size(max = 100) String city,
+            @Schema(example = "İzmir", description = "Türkiye'nin 81 ilinden biri") @NotBlank @Size(max = 100) String city,
             @Schema(example = "Alsancak, Kordon Boyu") @NotBlank @Size(max = 300) String address,
             @Size(max = 30) String phone,
             @Size(max = 254) String email,
@@ -82,7 +83,7 @@ public class AdminHotelController {
     /** Verilmeyen alan değişmez. */
     public record HotelUpdateRequest(
             @Size(max = 150) String name,
-            @Size(max = 100) String city,
+            @Schema(description = "Türkiye'nin 81 ilinden biri") @Size(max = 100) String city,
             @Size(max = 300) String address,
             @Size(max = 30) String phone,
             @Size(max = 254) String email,
@@ -96,7 +97,7 @@ public class AdminHotelController {
             @Schema(example = "Deniz Manzaralı Standart") @NotBlank @Size(max = 100) String name,
             @Size(max = 2000) String description,
             @Schema(example = "1000.00") @NotNull @DecimalMin("0.01") BigDecimal basePrice,
-            @Schema(example = "2") @Min(1) @Max(20) int capacity,
+            @Schema(example = "2") @Min(1) @Max(RoomType.MAX_CAPACITY) int capacity,
             Set<UUID> amenityIds) {
     }
 
@@ -105,7 +106,7 @@ public class AdminHotelController {
             @Size(max = 100) String name,
             @Size(max = 2000) String description,
             @DecimalMin("0.01") BigDecimal basePrice,
-            @Min(1) @Max(20) Integer capacity,
+            @Min(1) @Max(RoomType.MAX_CAPACITY) Integer capacity,
             Set<UUID> amenityIds,
             Boolean active) {
     }

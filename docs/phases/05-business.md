@@ -88,7 +88,7 @@ sequenceDiagram
     O-->>M: Onay
 ```
 
-- Giriş tarihi geçmişte olamaz; kişi sayısı kapasiteyi aşamaz.
+- Giriş tarihi geçmişte olamaz; kişi sayısı en fazla 7 olabilir ve oda tipinin kapasitesini aşamaz.
 - Konaklama en fazla 30 gece, giriş en fazla 365 gün sonrası olabilir.
 - Misafir, otelin zincirine ait olmalı. Müşterinin o zincirde misafir kaydı yoksa hesabından oluşturulur.
 - Müşterinin gördüğü fiyat istekle gönderilir. Fiyat değiştiyse kayıt yapılmaz, yeni fiyat bildirilir.

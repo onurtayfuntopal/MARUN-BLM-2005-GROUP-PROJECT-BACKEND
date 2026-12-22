@@ -2,6 +2,7 @@ package com.marun.hotel.service;
 
 import com.marun.hotel.domain.common.DomainException;
 import com.marun.hotel.domain.common.StayPeriod;
+import com.marun.hotel.domain.hotel.RoomType;
 import java.time.LocalDate;
 
 /** Arama, teklif ve rezervasyonda ortak tarih kuralları. */
@@ -33,6 +34,9 @@ final class StayRules {
     static void validateGuests(int guests) {
         if (guests < 1) {
             throw DomainException.invalid("Kişi sayısı en az 1 olmalı");
+        }
+        if (guests > RoomType.MAX_CAPACITY) {
+            throw DomainException.invalid("Kişi sayısı en fazla " + RoomType.MAX_CAPACITY + " olabilir");
         }
     }
 }
