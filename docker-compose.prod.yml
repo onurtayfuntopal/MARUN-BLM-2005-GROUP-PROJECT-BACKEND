@@ -23,6 +23,8 @@ services:
     environment:
       # Domain HTTPS arkasındaysa true; sadece HTTP test ediliyorsa .env'de false yapın.
       COOKIE_SECURE: ${COOKIE_SECURE:-true}
+      # QR ve PDF bağlantıları bu adresten üretilir (ör. https://project.korayciftci.com/rezervasyon/...).
+      PUBLIC_SITE_URL: ${PUBLIC_SITE_URL:-https://project.korayciftci.com}
       # Gateway + dış reverse proxy arkasında gerçek istemci IP'sini korumak için zorunlu (client-ip.cjs).
       TRUST_FORWARDED_FOR: "true"
 
