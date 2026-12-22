@@ -24,27 +24,31 @@ FROM (VALUES
 JOIN hotel_chain c ON c.name = v.chain
 WHERE NOT EXISTS (SELECT 1 FROM hotel h WHERE h.chain_id = c.id AND h.name = v.name);
 
--- Her otelde üç oda tipi
+-- Her otelde beş oda tipi
 INSERT INTO room_type (hotel_id, name, description, base_price, capacity)
 SELECT h.id, t.name, t.description, t.base_price, t.capacity
 FROM hotel h
 CROSS JOIN (VALUES
-        ('Standart', 'Çift kişilik yatak, şehir manzarası.', 1500.00, 2),
-        ('Deluxe', 'Geniş oda, oturma alanı ve minibar.', 2500.00, 2),
-        ('Suit', 'Ayrı yatak odası ve salon, en fazla dört kişi.', 4500.00, 4)
+        ('Tek Kişilik', 'Tek kişilik yatak, şehir manzarası ve çalışma alanı.', 1200.00, 1),
+        ('Çift Kişilik', 'Çift kişilik yatak, konforlu oturma köşesi ve minibar.', 2000.00, 2),
+        ('Aile', 'Geniş aile odası, bağlantılı yatak alanı ve balkon.', 3200.00, 4),
+        ('Suit', 'Ayrı yatak odası ve salon, panoramik manzara ve jakuzi.', 4800.00, 4),
+        ('Kral Dairesi', 'Özel teraslı lüks kral dairesi, geniş yaşam alanı ve jakuzi.', 8500.00, 6)
      ) AS t(name, description, base_price, capacity)
 WHERE h.name IN ('Lale Taksim', 'Lale Nilüfer', 'Martı Alsancak', 'Martı Bodrum')
   AND NOT EXISTS (SELECT 1 FROM room_type x WHERE x.hotel_id = h.id AND x.name = t.name);
 
--- Her otelde on oda: 5 Standart, 3 Deluxe, 2 Suit
+-- Her otelde on oda: 2 Tek Kişilik, 3 Çift Kişilik, 2 Aile, 2 Suit, 1 Kral Dairesi
 INSERT INTO room (hotel_id, room_type_id, room_number, floor)
 SELECT rt.hotel_id, rt.id, r.room_number, r.floor
 FROM room_type rt
 JOIN hotel h ON h.id = rt.hotel_id
 JOIN (VALUES
-        ('Standart', '101', 1), ('Standart', '102', 1), ('Standart', '103', 1), ('Standart', '104', 1),
-        ('Standart', '105', 1), ('Deluxe', '201', 2), ('Deluxe', '202', 2), ('Deluxe', '203', 2),
-        ('Suit', '301', 3), ('Suit', '302', 3)
+        ('Tek Kişilik', '101', 1), ('Tek Kişilik', '102', 1),
+        ('Çift Kişilik', '103', 1), ('Çift Kişilik', '104', 1), ('Çift Kişilik', '105', 1),
+        ('Aile', '201', 2), ('Aile', '202', 2),
+        ('Suit', '301', 3), ('Suit', '302', 3),
+        ('Kral Dairesi', '401', 4)
      ) AS r(type_name, room_number, floor) ON r.type_name = rt.name
 WHERE h.name IN ('Lale Taksim', 'Lale Nilüfer', 'Martı Alsancak', 'Martı Bodrum')
   AND NOT EXISTS (SELECT 1 FROM room x WHERE x.hotel_id = rt.hotel_id AND x.room_number = r.room_number);
@@ -55,11 +59,17 @@ SELECT rt.id, a.id
 FROM room_type rt
 JOIN hotel h ON h.id = rt.hotel_id
 JOIN (VALUES
-        ('Standart', 'Wi-Fi'), ('Standart', 'Klima'), ('Standart', 'Televizyon'),
-        ('Deluxe', 'Wi-Fi'), ('Deluxe', 'Klima'), ('Deluxe', 'Televizyon'), ('Deluxe', 'Minibar'),
-        ('Deluxe', 'Kasa'),
-        ('Suit', 'Wi-Fi'), ('Suit', 'Klima'), ('Suit', 'Televizyon'), ('Suit', 'Minibar'), ('Suit', 'Kasa'),
-        ('Suit', 'Balkon'), ('Suit', 'Jakuzi')
+        ('Tek Kişilik', 'Wi-Fi'), ('Tek Kişilik', 'Klima'), ('Tek Kişilik', 'Televizyon'),
+        ('Tek Kişilik', 'Çalışma masası'),
+        ('Çift Kişilik', 'Wi-Fi'), ('Çift Kişilik', 'Klima'), ('Çift Kişilik', 'Televizyon'),
+        ('Çift Kişilik', 'Minibar'), ('Çift Kişilik', 'Saç kurutma makinesi'),
+        ('Aile', 'Wi-Fi'), ('Aile', 'Klima'), ('Aile', 'Televizyon'), ('Aile', 'Minibar'),
+        ('Aile', 'Kasa'), ('Aile', 'Balkon'),
+        ('Suit', 'Wi-Fi'), ('Suit', 'Klima'), ('Suit', 'Televizyon'), ('Suit', 'Minibar'),
+        ('Suit', 'Kasa'), ('Suit', 'Balkon'), ('Suit', 'Jakuzi'),
+        ('Kral Dairesi', 'Wi-Fi'), ('Kral Dairesi', 'Klima'), ('Kral Dairesi', 'Televizyon'),
+        ('Kral Dairesi', 'Minibar'), ('Kral Dairesi', 'Kasa'), ('Kral Dairesi', 'Balkon'),
+        ('Kral Dairesi', 'Deniz manzarası'), ('Kral Dairesi', 'Jakuzi')
      ) AS m(type_name, amenity) ON m.type_name = rt.name
 JOIN amenity a ON a.name = m.amenity
 WHERE h.name IN ('Lale Taksim', 'Lale Nilüfer', 'Martı Alsancak', 'Martı Bodrum')
