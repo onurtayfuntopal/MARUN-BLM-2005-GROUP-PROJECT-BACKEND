@@ -1,154 +1,99 @@
 # MARUN BLM 2005 Grup Projesi — Otel Zinciri ve Dinamik Rezervasyon Sistemi
 
-Java ile geliştirilen **Otel Zinciri ve Dinamik Rezervasyon Sistemi**, birden fazla şubeye sahip bir otel zincirinin oda envanterini, müşteri kayıtlarını, doluluk oranına ve sezona göre değişen **dinamik fiyatlandırma** kurallarını ve rezervasyon süreçlerini nesne yönelimli programlama (OOP) prensipleriyle yönetmek için tasarlanmıştır.
+Birden fazla şubesi olan otel zincirlerinin odalarını, misafirlerini, rezervasyonlarını ve **dinamik fiyatlandırmasını** yöneten sistem. Backend **Java 25 + Spring Boot** ile nesne yönelimli programlama (OOP) prensiplerine göre yazılmıştır ve yalnızca REST API sunar. Arayüz ayrı bir **Next.js** uygulamasıdır: [MARUN-BLM-2005-GROUP-PROJECT-FRONTEND](https://github.com/onurtayfuntopal/MARUN-BLM-2005-GROUP-PROJECT-FRONTEND).
+
+**Durum:** Faz 0–7 tamamlandı.
 
 ---
 
 ## Temel Özellikler
 
-- **Otel Zinciri Yönetimi:** Birden fazla otel şubesinin, oda kategorilerinin ve kapasitelerinin merkezi yönetimi.
-- **Dinamik Fiyatlandırma Motoru:** Doluluk oranı, sezon, erken rezervasyon ve konaklama süresine göre anlık fiyat hesaplama.
-- **Rezervasyon Yaşam Döngüsü:** Müsaitlik kontrolü, rezervasyon oluşturma, güncelleme, iptal, check-in ve check-out işlemleri.
-- **Müşteri Yönetimi:** Misafir profilleri, rezervasyon geçmişi ve sadakat/indirim desteği.
+- **Otel zinciri yönetimi:** Zincirler, oteller, oda tipleri, odalar, olanaklar ve otel/oda görselleri.
+- **Dinamik fiyatlandırma:** Sezon, doluluk, erken rezervasyon, uzun konaklama ve sadakat kuralları; gece gece fiyat dökümü.
+- **Rezervasyon yaşam döngüsü:** Müsaitlik araması, oluşturma, değiştirme, oda değiştirme, iptal, check-in, check-out ve gelmedi (`NO_SHOW`).
+- **Ödeme (simülasyon):** Ödeme ve iade kayıtları tutulur, kart bilgisi alınmaz. 15 dakikada ödenmeyen rezervasyon otomatik iptal edilir.
+- **Misafir yönetimi:** Zincire özel misafir kayıtları ve rezervasyon geçmişi.
+- **Rol ve kapsam bazlı yetki:** JWT oturumu, beş rol, zincir/otel kapsamı.
+- **Raporlar:** Gece gece doluluk ve ay bazında gelir.
+- **Rezervasyon belgesi:** Arayüzde QR kodlu PDF.
 
 ---
 
 ## Sistem Mimarisi
 
-```mermaid
-flowchart TD
-    UI["Next.js arayüzü (BFF)"]
-    API["Presentation: REST API"]
-    SEC["Security: JWT, rol ve kapsam"]
-    SVC["Business: servisler, dinamik fiyatlandırma"]
-    DOM["Domain: entity ve iş kuralları"]
-    REPO["Persistence"]
-    STO["Storage"]
-    PG[("PostgreSQL")]
-    MIN[("MinIO")]
+![Sistem mimarisi](sunum-diyagramlari/1-sistem-mimarisi.png)
 
-    UI --> SEC
-    SEC --> API
-    API --> SVC
-    SVC --> DOM
-    SVC --> REPO
-    SVC --> STO
-    REPO --> PG
-    STO --> MIN
-```
+Diyagram sunucu kurulumunu gösterir. Tarayıcı Java API'ye doğrudan erişmez; istekler Next.js sunucusundan geçer (BFF, Backend for Frontend) ve oturum token'ları `HttpOnly` çerezlerde durur. Dışarıya yalnızca Nginx gateway açılır; görseller gateway üzerinden MinIO'dan salt okunur sunulur. Yerel geliştirmede gateway yoktur.
 
-Java yalnızca REST API sunan backend'dir; ekranlar Next.js ile yazılır. Ayrıntılar ve faz planı: [docs/README.md](docs/README.md). Şu an **Faz 0 (kurulum)** ve **Faz 1 (veritabanı)** tamamlandı.
+| Bölüm | Teknolojiler |
+| --- | --- |
+| Backend | Java 25, Spring Boot, Spring Security, Spring Data JPA, Flyway, Maven |
+| Arayüz | Next.js 16, React 19, TypeScript, Tailwind CSS, Zod |
+| Veri | PostgreSQL 17, MinIO |
+| Altyapı | Docker Compose, Nginx, GitHub Actions |
+| Test | JUnit, Testcontainers, ArchUnit, Playwright |
 
 ---
 
-## Sınıf Diyagramı (OOP Tasarımı)
+## Backend Katmanları
 
-> Mevcut modeli gösterir. Faz 2'de [hedef veri modeline](docs/ARCHITECTURE.md#4-veri-modeli) geçilecek.
+![Backend katmanlı mimarisi](sunum-diyagramlari/2-backend-katmanlari.png)
 
-```mermaid
-classDiagram
-    class HotelChain {
-        -String name
-        -List~Hotel~ hotels
-        +addHotel(Hotel hotel) void
-        +findHotelsByCity(String city) List~Hotel~
-        +getTotalOccupancyRate(LocalDate date) double
-    }
-
-    class Hotel {
-        -String hotelId
-        -String name
-        -String city
-        -List~Room~ rooms
-        +addRoom(Room room) void
-        +getAvailableRooms(LocalDate checkIn, LocalDate checkOut) List~Room~
-        +getOccupancyRate(LocalDate date) double
-    }
-
-    class Room {
-        -String roomNumber
-        -RoomType type
-        -BigDecimal basePrice
-        -int capacity
-        +isAvailable(LocalDate checkIn, LocalDate checkOut) boolean
-    }
-
-    class Guest {
-        -String guestId
-        -String fullName
-        -String email
-        -String phone
-        +getReservationHistory() List~Reservation~
-    }
-
-    class Reservation {
-        -String reservationId
-        -Guest guest
-        -Hotel hotel
-        -Room room
-        -LocalDate checkInDate
-        -LocalDate checkOutDate
-        -BigDecimal totalPrice
-        -ReservationStatus status
-        +confirm() void
-        +cancel() void
-        +checkIn() void
-        +checkOut() void
-    }
-
-    class DynamicPricingEngine {
-        +calculatePrice(Room room, double occupancyRate, LocalDate checkIn, LocalDate checkOut) double
-        -getSeasonMultiplier(LocalDate date) double
-        -getOccupancyMultiplier(double occupancyRate) double
-    }
-
-    HotelChain "1" *-- "many" Hotel : içerir
-    Hotel "1" *-- "many" Room : barındırır
-    Guest "1" --> "many" Reservation : oluşturur
-    Reservation "many" --> "1" Room : rezerve eder
-    Reservation ..> DynamicPricingEngine : fiyat hesaplar
-```
+- `domain` diğer katmanlara ve Spring'e bağımlı değildir (JPA anotasyonlarını kullanır).
+- `web` yalnızca servisleri çağırır, repository'ye erişmez; entity yerine DTO döner.
+- `service` depolamayı yalnızca `FileStorage` arayüzü üzerinden kullanır; MinIO SDK yalnızca `storage` paketindedir.
+- Bu kuralların çoğu [`ArchitectureTests`](src/test/java/com/marun/hotel/ArchitectureTests.java) ile zorunlu tutulur.
 
 ---
 
-## Dinamik Rezervasyon Akışı
+## OOP Tasarımı
 
-```mermaid
-sequenceDiagram
-    actor M as Misafir
-    participant UI as Arayüz
-    participant RS as Rezervasyon Servisi
-    participant HS as Otel Servisi
-    participant PE as Dinamik Fiyatlandırma Motoru
+| Prensip | Projedeki karşılığı |
+| --- | --- |
+| Kalıtım | `AbstractEntity` → `BaseEntity` / `CreatedEntity` |
+| Çok biçimlilik (Strategy) | `PricingRule` arayüzü ve beş fiyat kuralı |
+| Soyutlama | `FileStorage`, `PaymentGateway` arayüzleri |
+| Kapsülleme | Rezervasyon durumu yalnızca `Reservation` sınıfının metotlarıyla değişir |
 
-    M->>UI: Şehir, tarih ve oda tipi arar
-    UI->>HS: Müsait odaları sorgula
-    HS-->>UI: Müsait odalar ve doluluk oranı
-    UI->>PE: Dinamik fiyat hesapla
-    PE-->>UI: Güncel fiyat teklifi
-    UI-->>M: Oda seçenekleri ve fiyatları göster
-    M->>UI: Oda seçer ve rezervasyonu onaylar
-    UI->>RS: Rezervasyon oluştur
-    RS->>HS: Odayı rezerve olarak işaretle
-    RS-->>UI: Rezervasyon onayı ve kodu
-    UI-->>M: Onay bilgisi görüntülenir
-```
+### Sınıf modeli
+
+![Sınıf modeli](sunum-diyagramlari/3-sinif-modeli.png)
+
+### Strategy deseni ve arayüzler
+
+![Strategy ve arayüzler](sunum-diyagramlari/4-strategy-ve-arayuzler.png)
 
 ---
 
-## Rezervasyon Yaşam Döngüsü
+## Rezervasyon Akışı ve Dinamik Fiyat
 
-```mermaid
-stateDiagram-v2
-    [*] --> Pending : Rezervasyon Talebi
-    Pending --> Confirmed : Onaylandı
-    Pending --> Cancelled : İptal Edildi
-    Confirmed --> CheckedIn : Giriş Yapıldı (Check-in)
-    Confirmed --> Cancelled : İptal Edildi
-    CheckedIn --> CheckedOut : Çıkış Yapıldı (Check-out)
-    CheckedOut --> [*]
-    Cancelled --> [*]
-```
+![Rezervasyon akışı ve fiyat örneği](sunum-diyagramlari/5-rezervasyon-akisi.png)
+
+Örnek verideki zincir kuralları:
+
+| Kural | Uygulandığı yer | Çarpan |
+| --- | --- | --- |
+| Yaz sezonu (haziran–ağustos) | Her gece | 1.30 |
+| Doluluk %80 ve üzeri | Her gece | 1.25 |
+| 30 gün veya daha erken rezervasyon | Toplam | 0.90 |
+| 7 gece veya daha uzun konaklama | Toplam | 0.92 |
+| Aynı zincirde en az 3 tamamlanmış konaklama | Toplam | 0.95 |
+
+Kurallar veritabanında tutulur ve arayüzden yönetilir. Bir otelde bir türün kendi kuralı varsa o tür için zincir kuralı uygulanmaz. Gecelik fiyatlar rezervasyonla birlikte saklanır; sonraki kural değişiklikleri eski kayıtları etkilemez.
+
+Onaylı rezervasyon, girişe 48 saat veya daha fazla varsa tam iadeyle iptal edilir; daha geç iptalde ve `NO_SHOW` durumunda ilk gecenin ücreti kesilir. Aynı odanın çakışan tarihlerde iki kez satılmasını PostgreSQL `EXCLUDE` kısıtı engeller.
+
+---
+
+## Roller
+
+| Rol | Kapsam | Yapabildikleri |
+| --- | --- | --- |
+| `SUPER_ADMIN` | Tüm sistem | Zincir açar, zincir admini atar |
+| `CHAIN_ADMIN` | Kendi zinciri | Otel açar, müdür atar, fiyat kuralı ve zincir raporu yönetir |
+| `HOTEL_MANAGER` | Atandığı oteller | Oda, görsel, personel, otel fiyatı ve raporu yönetir |
+| `RECEPTIONIST` | Atandığı otel | Rezervasyon, check-in/out ve misafir kaydı yapar |
+| `CUSTOMER` | Kendi verisi | Arama, rezervasyon, iptal yapar; geçmişini görür |
 
 ---
 
@@ -156,20 +101,24 @@ stateDiagram-v2
 
 ```text
 MARUN-BLM-2005-GROUP-PROJECT-BACKEND/
+├── docker/gateway/          # Sunucu için Nginx ayarı
 ├── docker/minio/            # Kaynak koddan derlenen MinIO imajı
 ├── docker/postgres/         # Sürümü sabitlenmiş PostgreSQL imajı
-├── docs/                    # Mimari ve faz dokümanları
+├── sunum-diyagramlari/      # Bu dosyadaki diyagramlar (PNG ve HTML)
 ├── src/main/java/com/marun/hotel/
-│   ├── domain/              # HotelChain, Hotel, Room, Guest, Reservation
-│   ├── persistence/         # Repository'ler
+│   ├── domain/              # Entity'ler, iş kuralları, fiyatlandırma, arayüzler
+│   ├── persistence/         # Repository'ler ve sorgular
 │   ├── storage/             # MinIO erişimi
+│   ├── payment/             # Simüle ödeme sağlayıcısı
 │   ├── security/            # Kimlik ve yetkilendirme
-│   ├── service/             # İş kuralları, fiyatlandırma
+│   ├── service/             # İş akışları ve transaction'lar
 │   ├── web/                 # REST controller'ları
 │   └── config/              # Spring yapılandırması
-├── src/main/resources/      # Ayarlar ve veritabanı migration'ları
+├── src/main/resources/      # Ayarlar, migration'lar ve örnek veri
 ├── src/test/
-├── docker-compose.yml
+├── docker-compose.yml       # Yerel kurulum
+├── docker-compose.prod.yml  # Sunucu ayarları
+├── deploy.sh                # Sunucuda güncelleme
 ├── Dockerfile               # Backend imajı
 └── pom.xml
 ```
@@ -180,50 +129,13 @@ MARUN-BLM-2005-GROUP-PROJECT-BACKEND/
 
 ### Gereksinimler
 
-- JDK 25
 - Docker Desktop (çalışır durumda)
-- Arayüz geliştirmek için Node.js 24 veya üzeri (Faz 7'den itibaren)
+- Backend geliştirmek için JDK 25
+- Arayüz geliştirmek için Node.js 24 veya üzeri
 
 Maven kurmak gerekmez. Komutlar PowerShell içindir; macOS ve Linux'ta `.\mvnw.cmd` yerine `./mvnw` kullanın.
 
-### İlk kurulum
-
-1. Ayar dosyasını oluşturun ve içindeki şifreleri değiştirin:
-
-   ```powershell
-   Copy-Item .env.example .env
-   ```
-
-2. PostgreSQL ve MinIO'yu başlatın. İlk seferde MinIO kaynak koddan derlendiği için birkaç dakika sürer:
-
-   ```powershell
-   docker compose up -d --build
-   ```
-
-3. Backend'i başlatın:
-
-   ```powershell
-   .\mvnw.cmd spring-boot:run
-   ```
-
-IDE'den çalıştırırken `HotelApplication` için aktif profili `dev` yapın.
-
-| Adres | İçerik |
-| --- | --- |
-| <http://localhost:8080/actuator/health> | Sağlık durumu |
-| <http://localhost:8080/swagger-ui.html> | API dokümanı |
-| <http://localhost:9001> | MinIO konsolu |
-| `localhost:5433` | PostgreSQL |
-
-### Diğer komutlar
-
-Testler (Docker açık ve MinIO imajı derlenmiş olmalı):
-
-```powershell
-.\mvnw.cmd verify
-```
-
-Backend ve arayüz dahil her şeyi Docker'da çalıştırma (arayüz: <http://localhost:3000>; örnek hesaplar ve sunum akışı [docs/DEMO.md](docs/DEMO.md)'de). Arayüz ayrı repodadır: [MARUN-BLM-2005-GROUP-PROJECT-FRONTEND](https://github.com/onurtayfuntopal/MARUN-BLM-2005-GROUP-PROJECT-FRONTEND). Bu reponun yanına klonlanmalıdır:
+Arayüz reposu bu reponun yanına klonlanmalıdır (farklı bir yer için `.env`'de `FRONTEND_PATH` verilir):
 
 ```text
 blm-2005-group-project/
@@ -231,13 +143,29 @@ blm-2005-group-project/
 └── MARUN-BLM-2005-GROUP-PROJECT-FRONTEND/
 ```
 
-Farklı bir yer için `.env`'de `FRONTEND_PATH` verilir.
+Önce ayar dosyasını oluşturun ve içindeki şifreleri değiştirin:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+### Her şeyi Docker'da çalıştırma
 
 ```powershell
 docker compose --profile app up -d --build
 ```
 
-Arayüzü geliştirme modunda çalıştırma ve uçtan uca testler için arayüz reposunun [README dosyası](https://github.com/onurtayfuntopal/MARUN-BLM-2005-GROUP-PROJECT-FRONTEND#readme).
+İlk seferde MinIO kaynak koddan derlendiği için birkaç dakika sürer. Arayüz: <http://localhost:3000>. Örnek veri `dev` profilinde yüklenir; örnek hesaplar:
+
+| Rol | E-posta |
+| --- | --- |
+| Süper admin | `admin@marun.test` |
+| Zincir admini (Lale) | `lale.admin@marun.test` |
+| Otel müdürü (Lale Taksim) | `taksim.mudur@marun.test` |
+| Resepsiyon (Lale Taksim) | `taksim.resepsiyon@marun.test` |
+| Müşteri | `musteri@marun.test` |
+
+Hepsinin şifresi `Hotel.2026`; yalnızca geliştirme verisi içindir.
 
 Durdurma (veriler korunur):
 
@@ -245,7 +173,43 @@ Durdurma (veriler korunur):
 docker compose --profile app down
 ```
 
+### Backend geliştirme
+
+```powershell
+docker compose up -d --build     # yalnızca PostgreSQL ve MinIO
+.\mvnw.cmd spring-boot:run
+```
+
+IDE'den çalıştırırken `HotelApplication` için aktif profili `dev` yapın. Arayüzü geliştirme modunda çalıştırmak için [arayüz reposunun README dosyasına](https://github.com/onurtayfuntopal/MARUN-BLM-2005-GROUP-PROJECT-FRONTEND#readme) bakın.
+
+| Adres | İçerik |
+| --- | --- |
+| <http://localhost:8080/actuator/health> | Sağlık durumu |
+| <http://localhost:8080/swagger-ui.html> | API dokümanı (yalnızca `dev` profili) |
+| <http://localhost:9001> | MinIO konsolu |
+| `localhost:5433` | PostgreSQL |
+
 Port çakışırsa `.env` içindeki port değerlerini değiştirin. Veritabanı ilk kez oluştuktan sonra `.env`'deki şifreyi değiştirmek mevcut veritabanını etkilemez.
+
+### Testler
+
+Docker açık ve MinIO imajı derlenmiş olmalı:
+
+```powershell
+.\mvnw.cmd verify
+```
+
+Uçtan uca testler arayüz reposundadır (`npm run e2e`).
+
+### Sunucuya kurulum
+
+`.env.prod.example` dosyasını `.env` olarak kopyalayıp doldurun, sonra:
+
+```bash
+./deploy.sh
+```
+
+Betik iki repoyu günceller ve servisleri `docker-compose.prod.yml` ile birlikte yeniden kurar.
 
 ---
 

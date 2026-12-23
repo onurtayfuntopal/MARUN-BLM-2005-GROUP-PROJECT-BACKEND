@@ -5,7 +5,7 @@ Birden fazla şubesi olan bir otel zincirinin odalarını, misafirlerini, rezerv
 
 ## 2. Teknik Gereksinimler
 - JDK 25
-- Spring Boot ve Maven; kütüphane listesi [Faz 0](docs/phases/00-setup.md) dokümanında
+- Spring Boot ve Maven
 - Arayüz Next.js ve TypeScript; Node.js 24 veya üzeri
 - Veritabanı PostgreSQL, görsel depolama MinIO; ikisi de Docker Compose ile çalışır
 - Kaynak dosyalar UTF-8
@@ -13,7 +13,7 @@ Birden fazla şubesi olan bir otel zincirinin odalarını, misafirlerini, rezerv
 
 ## 3. İşlevsel Gereksinimler
 
-Durum: ✅ model katmanında hazır · ⬜ yapılacak
+Durum: ✅ tamamlandı
 
 | No | Gereksinim | Sorumlu | Durum |
 | --- | --- | --- | --- |
@@ -24,16 +24,16 @@ Durum: ✅ model katmanında hazır · ⬜ yapılacak
 | FR-05 | Otel ve zincir doluluk oranı belirli bir gece için hesaplanır | Onur Tayfun Topal | ✅ |
 | FR-06 | Durum geçişleri: Pending → Confirmed → CheckedIn → CheckedOut; iptal yalnızca Pending veya Confirmed iken | Onur Tayfun Topal | ✅ |
 | FR-07 | Misafirin rezervasyon geçmişi görüntülenebilir | Onur Tayfun Topal | ✅ |
-| FR-08 | Fiyat; sezon, doluluk, erken rezervasyon, konaklama süresi ve sadakate göre hesaplanır | Mehmet Ali Kayık | ⬜ |
-| FR-09 | Şehir, tarih ve oda tipine göre müsait oda aranır | Koray Çiftçi | ⬜ |
-| FR-10 | Rezervasyon oluşturma, güncelleme, iptal, check-in ve check-out servisleri | Koray Çiftçi | ⬜ |
-| FR-11 | Misafir kaydı ve sorgulama | Koray Çiftçi | ⬜ |
-| FR-12 | Veriler PostgreSQL'de saklanır | Koray Çiftçi | ⬜ |
-| FR-13 | Next.js kullanıcı arayüzü ve örnek veri | Onur Tayfun Topal | ⬜ |
+| FR-08 | Fiyat; sezon, doluluk, erken rezervasyon, konaklama süresi ve sadakate göre hesaplanır | Mehmet Ali Kayık | ✅ |
+| FR-09 | Şehir, tarih ve oda tipine göre müsait oda aranır | Koray Çiftçi | ✅ |
+| FR-10 | Rezervasyon oluşturma, güncelleme, iptal, check-in ve check-out servisleri | Koray Çiftçi | ✅ |
+| FR-11 | Misafir kaydı ve sorgulama | Koray Çiftçi | ✅ |
+| FR-12 | Veriler PostgreSQL'de saklanır | Koray Çiftçi | ✅ |
+| FR-13 | Next.js kullanıcı arayüzü ve örnek veri | Onur Tayfun Topal | ✅ |
 
 ## 4. Fiyatlandırma Kuralları
 
-Sezon ve doluluk her geceye ayrı, diğer çarpanlar toplama uygulanır. Ayrıntılar: [Faz 5](docs/phases/05-business.md)
+Sezon ve doluluk her geceye ayrı, diğer çarpanlar toplama uygulanır.
 
 | Kural | Çarpan |
 | --- | --- |
